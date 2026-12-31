@@ -1,0 +1,249 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, tel } from '../data/site';
+import directory from '../data/providers.json';
+import { tiers, bands } from '../data/plans';
+
+// Plans and the provider bands each can use.
+const planBands = tiers.map((t, i) => ({ plan: t, bands: bands[i].split(',').map((b) => b.trim()) }));
+const providers = directory.providers;
+const states = [...new Set(providers.map((p) => p.state))];
+const count = (k: 'state', v: string) => providers.filter((p) => p[k] === v).length;
+const updated = new Date(directory.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// How providers join and work with the network.
+const onboarding = [
+  { title: 'Tell us about your facility', text: 'Send your facility’s name, address, contact details and the services you offer.' },
+  { title: 'Send your documents', text: 'Complete our Provider Profiling Form and send your registration documents, facility and professional licences, service list, staff qualifications and opening hours.' },
+  { title: 'Credentialing and assessment', text: 'We verify your documents and assess your facility, including patient safety, infection prevention, record keeping and emergency response.' },
+  { title: 'Approval and tariffs', text: 'Once approved, we agree the services you will provide and the tariffs for consultations, tests, medicines, procedures and admissions.' },
+  { title: 'Sign the agreement', text: 'We sign a provider agreement covering service standards, authorisation, claims, payment terms and confidentiality.' },
+  { title: 'Portal set-up and training', text: 'We create your portal profile and train your front desk, clinical and billing teams on authentication, pre-authorisation and claims.' },
+];
+const working = [
+  { title: 'Check the enrollee', text: 'Confirm the enrollee’s identity with their ID card or policy number, then check their eligibility on the portal or by emailing our call centre. Emergencies follow the agreed emergency procedure.' },
+  { title: 'Get pre-authorisation', text: 'All secondary care needs an authorisation code. Request it on the portal or by email to authorisations@example.com, and record the code against the visit.' },
+  { title: 'Submit the claim', text: 'Capture the services you provided at the agreed tariff, attach the supporting records and submit within the agreed deadline.' },
+];
+---
+<Base title="Find a provider" description={`Search ${directory.count} healthcare providers in the Sunbird Health network across Nigeria (hospitals, clinics, eye and dental clinics, diagnostic centres, gyms and more) by state, name and plan.`}>
+  <PageHeader title="Find a provider" intro={`Search ${directory.count} healthcare providers in our network across Nigeria: hospitals, clinics, eye and dental clinics, diagnostic centres, gyms and more.`} />
+
+  <section class="section finder-section" aria-labelledby="finder-title">
+    <div class="wrap">
+      <h2 id="finder-title" class="visually-hidden">Search the provider network</h2>
+      <form class="finder" role="search" aria-label="Find a provider" onsubmit="return false">
+        <div class="finder__field finder__field--wide">
+          <label for="q">Search providers</label>
+          <input id="q" name="q" type="search" autocomplete="off" placeholder="Name, street or town" />
+        </div>
+        <div class="finder__field">
+          <label for="state">State</label>
+          <select id="state" name="state">
+            <option value="">All states</option>
+            {states.map((s) => <option value={s}>{s} ({count('state', s)})</option>)}
+          </select>
+        </div>
+        <div class="finder__field">
+          <label for="plan">Your plan</label>
+          <select id="plan" name="plan">
+            <option value="">Any plan</option>
+            {planBands.map((p) => <option value={p.bands.join(',')}>{p.plan}</option>)}
+          </select>
+        </div>
+      </form>
+      <div class="finder__status">
+        <p id="result-count" aria-live="polite"><strong>{providers.length}</strong> providers</p>
+        <button type="button" class="finder__clear" id="clear" hidden>Clear search</button>
+      </div>
+
+      <div class="results-wrap" id="results-top">
+        <table class="results" id="results">
+          <caption class="visually-hidden">Providers in the Sunbird Health network</caption>
+          <thead><tr><th scope="col">Provider</th><th scope="col">Address</th><th scope="col">State</th></tr></thead>
+          <tbody>
+            {providers.map((p) => (
+              <tr class="provider" data-state={p.state} data-band={p.band} data-text={`${p.name} ${p.address} ${p.state}`.toLowerCase()}>
+                <th scope="row" class="provider__name">{p.name}</th>
+                <td class="provider__address">{p.address}</td>
+                <td class="provider__state">{p.state}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <nav class="pager" id="pager" aria-label="Provider list pages" hidden>
+        <button type="button" class="pager__btn" id="prev">Previous</button>
+        <p class="pager__pos" id="page-pos" aria-live="polite">Page 1 of 1</p>
+        <button type="button" class="pager__btn" id="next">Next</button>
+      </nav>
+      <p class="empty" id="empty" hidden>No providers match your search. Try another town or state, or call us on <a href={tel(site.phones.primary)}>{site.phones.primary}</a> and we will help you find one.</p>
+
+      <div class="finder__notes">
+        <p><strong>Which providers can I use?</strong> Each plan covers certain provider bands (see <a href="/plans/#compare">our six plans</a>). Choose your plan above to see only the providers it covers. Your organisation’s agreement has the final say.</p>
+        <p>This list is for members on our corporate plans and was last updated on {updated}. Providers can change, so if you are unsure, call us before you visit. TISHIP students: call us to confirm which providers you can use.</p>
+        <p><strong>Need care now?</strong> Our call centre is open {site.callCentreHours} on <a href={tel(site.phones.primary)}>{site.phones.primary}</a>. In an emergency, go to the nearest hospital or health facility, even if it isn’t in our network, then call us. When you visit a provider, show your enrollee ID card or give your policy number.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist" id="join" aria-labelledby="join-title">
+    <div class="wrap">
+      <h2 id="join-title">For providers: join our network</h2>
+      <p class="lead">We partner with providers (hospitals, clinics, pharmacies, diagnostic centres and more) that meet our standards of care. Here is how it works.</p>
+      <ol class="flow">
+        {onboarding.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+      <p class="flow__cta">To apply, call <a href={tel(site.phones.primary)}>{site.phones.primary}</a>{site.email && <> or email <a href={`mailto:${site.email}`}>{site.email}</a></>} and ask for Provider Management.</p>
+
+      <h2 class="flow__h2" id="treating">For our providers: treating a Sunbird enrollee</h2>
+      <p class="flow__contact">Eligibility checks and authorisation requests: <a href={`mailto:${site.callCentreEmail}`}>{site.callCentreEmail}</a> or call <a href={tel(site.phones.primary)}>{site.phones.primary}</a>, {site.callCentreHours}.</p>
+      <ol class="flow flow--3">
+        {working.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+      <p class="flow__note">An authorisation code covers the approved service, but payment still depends on an accurate claim that meets the agreed requirements. Our claims turnaround time is four weeks.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Filter and page the provider list in the browser (40 per page). Without JavaScript the full list shows.
+  const PER_PAGE = 40;
+  const items = Array.from(document.querySelectorAll<HTMLElement>('#results .provider'));
+  const countEl = document.getElementById('result-count')!;
+  const empty = document.getElementById('empty')!;
+  const clear = document.getElementById('clear')!;
+  const table = document.getElementById('results')!;
+  const pager = document.getElementById('pager')!;
+  const prev = document.getElementById('prev') as HTMLButtonElement;
+  const next = document.getElementById('next') as HTMLButtonElement;
+  const posEl = document.getElementById('page-pos')!;
+  const top = document.getElementById('results-top')!;
+  const fields = ['q', 'state', 'plan'].map((id) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement);
+  const [q, state, plan] = fields;
+
+  // Remember the search (and page) in the address bar, so a filtered list can be shared or bookmarked.
+  const params = new URLSearchParams(location.search);
+  fields.forEach((f) => { const v = params.get(f.id); if (v) f.value = v; });
+  let page = Math.max(1, Number(params.get('page')) || 1);
+  let matches: HTMLElement[] = [];
+
+  const pages = () => Math.max(1, Math.ceil(matches.length / PER_PAGE));
+  const save = () => {
+    const nx = new URLSearchParams();
+    fields.forEach((f) => f.value && nx.set(f.id, f.value));
+    if (page > 1) nx.set('page', String(page));
+    history.replaceState(null, '', nx.toString() ? `?${nx}` : location.pathname);
+  };
+  const render = () => {
+    page = Math.min(page, pages());
+    const start = (page - 1) * PER_PAGE;
+    const visible = new Set(matches.slice(start, start + PER_PAGE));
+    for (const el of items) el.hidden = !visible.has(el);
+    pager.hidden = pages() <= 1;
+    posEl.textContent = `Page ${page} of ${pages()}`;
+    prev.disabled = page <= 1; next.disabled = page >= pages();
+    table.hidden = matches.length === 0;
+    save();
+  };
+  const go = (n: number) => {
+    page = n; render();
+    const y = top.getBoundingClientRect().top + scrollY - 110;
+    if (scrollY > y) window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  prev.addEventListener('click', () => go(page - 1));
+  next.addEventListener('click', () => go(page + 1));
+
+  let timer = 0;
+  const apply = (resetPage = true) => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const bands = plan.value ? plan.value.split(',') : null;
+    matches = items.filter((el) =>
+      (!state.value || el.dataset.state === state.value) &&
+      (!bands || bands.includes(el.dataset.band!)) &&
+      words.every((w) => el.dataset.text!.includes(w)));
+    if (resetPage) page = 1;
+    const n = matches.length;
+    countEl.innerHTML = `<strong>${n}</strong> ${n === 1 ? 'provider' : 'providers'} found`;
+    empty.hidden = n > 0;
+    clear.hidden = !fields.some((f) => f.value);
+    render();
+  };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => apply(), 150); });
+  [state, plan].forEach((f) => f.addEventListener('change', () => apply()));
+  clear.addEventListener('click', () => { fields.forEach((f) => (f.value = '')); apply(); q.focus(); });
+  apply(false);
+</script>
+
+<style>
+  .finder-section { padding-top: clamp(2rem, 4vw, 3rem); }
+  .finder {
+    display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 1rem;
+    background: var(--navy); padding: 1.25rem; border-radius: var(--radius-l);
+  }
+  .finder__field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+  .finder label { color: var(--white); font-weight: 600; font-size: 0.95rem; }
+  .finder input, .finder select {
+    font: inherit; font-size: 1rem; min-height: 3rem; padding: 0 0.9rem; border-radius: var(--radius-s);
+    border: 2px solid transparent; background: var(--white); color: var(--ink); width: 100%;
+  }
+  .finder input:focus-visible, .finder select:focus-visible { outline: 3px solid var(--leaf); outline-offset: 1px; }
+  .finder__status { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 1.25rem 0 0.5rem; }
+  .finder__status p { margin: 0; color: var(--muted); }
+  .finder__status strong { color: var(--navy); }
+  .finder__clear { font: inherit; font-weight: 600; color: var(--navy-700); background: none; border: 0; padding: 0.5rem; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; }
+  /* Plain list, as a table: provider, address, state. */
+  .results-wrap { border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+  .results { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
+  .results[hidden] { display: none; }
+  .results thead th { background: var(--mist); color: var(--navy); text-align: left; font-size: 0.9rem; font-weight: 700; padding: 0.8rem 1.1rem; }
+  .results tbody th, .results td { text-align: left; vertical-align: top; padding: 0.85rem 1.1rem; border-top: 1px solid var(--line); }
+  .provider[hidden] { display: none; }
+  .provider__name { font-weight: 600; color: var(--navy); width: 34%; }
+  .provider__address { color: var(--muted); }
+  .provider__state { white-space: nowrap; color: var(--ink); width: 9rem; }
+  .results tbody tr:nth-child(even) { background: #f8f9fc; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+  .pager[hidden] { display: none; }
+  .pager__pos { margin: 0; font-weight: 600; color: var(--navy); }
+  .pager__btn { font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0 1.25rem; border-radius: 999px; border: 2px solid var(--navy); background: var(--white); color: var(--navy); cursor: pointer; }
+  .pager__btn:hover:not(:disabled) { background: var(--navy); color: var(--white); }
+  .pager__btn:disabled { opacity: 0.35; cursor: default; }
+  .pager__btn:focus-visible { outline: 3px solid var(--leaf-deep); outline-offset: 2px; }
+  /* Phones: each provider becomes a stacked row: name, then address and state. */
+  @media (max-width: 40rem) {
+    .results thead { display: none; }
+    .results, .results tbody, .provider, .results tbody th, .results td { display: block; width: auto; }
+    .provider { padding: 0.9rem 1rem; border-top: 1px solid var(--line); }
+    .provider:first-child { border-top: 0; }
+    .results tbody th, .results td { padding: 0; border: 0; }
+    .provider__name { margin-bottom: 0.2rem; }
+    .provider__address { font-size: 0.95rem; }
+    .provider__state { font-size: 0.9rem; font-weight: 600; margin-top: 0.15rem; white-space: normal; }
+    .pager__btn { padding: 0 1rem; }
+  }
+  .empty { margin-top: 1rem; padding: 1.25rem; border: 2px dashed var(--line); border-radius: var(--radius-s); }
+  .finder__notes { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: 0.25rem; max-width: 72ch; color: var(--muted); font-size: 1rem; }
+  .finder__notes strong { color: var(--ink); }
+  @media (max-width: 56rem) { .finder { grid-template-columns: 1fr 1fr; } .finder__field--wide { grid-column: 1 / -1; } }
+  @media (max-width: 30rem) { .finder { grid-template-columns: 1fr; } }
+
+  .flow { list-style: none; counter-reset: step; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 2.5rem); }
+  .flow li { counter-increment: step; padding-top: 1.25rem; border-top: 2px solid var(--navy); }
+  .flow li::before {
+    content: counter(step); display: block; margin-bottom: 0.75rem;
+    font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 0.9; color: var(--leaf);
+    -webkit-text-stroke: 2px var(--navy);
+  }
+  .flow h3 { font-size: var(--step-1); margin-bottom: 0.3rem; }
+  .flow p { margin: 0; color: var(--muted); font-size: 1rem; }
+  .flow__cta { margin: 2.5rem 0 0; font-size: var(--step-1); line-height: 1.5; }
+  .flow__cta a { font-weight: 600; }
+  .flow__h2 { margin-top: clamp(3.5rem, 7vw, 5rem); scroll-margin-top: 7rem; }
+  .flow__note { margin-top: 2rem; color: var(--muted); }
+  .flow__contact { margin: 0.5rem 0 0; font-size: var(--step-0); }
+  .flow__contact a { font-weight: 600; }
+  @media (max-width: 56rem) { .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 40rem) { .flow { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,33 @@
+---
+// Loading state for photos: until a photo has downloaded, its space shows a soft
+// shimmer in brand navy and green instead of an empty box. Page text is static and appears at once,
+// so only images need this. Reduced-motion users get a still navy/green tint (global rule).
+---
+<script is:inline>
+  (function () {
+    var mark = function (img) {
+      if (img.complete && img.naturalWidth > 0) return;
+      img.classList.add('is-loading');
+      var done = function () { img.classList.remove('is-loading'); };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    };
+    var run = function () { document.querySelectorAll('main img').forEach(mark); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  })();
+</script>
+
+<style is:global>
+  main img.is-loading {
+    color: transparent; /* hide alt text while loading */
+    background-color: #e9ecf6;
+    background-image: linear-gradient(100deg,
+      rgba(23, 25, 99, 0.08) 20%,
+      rgba(107, 212, 63, 0.38) 45%,
+      rgba(23, 25, 99, 0.16) 60%,
+      rgba(23, 25, 99, 0.08) 80%);
+    background-size: 220% 100%;
+    animation: photo-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes photo-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+</style>

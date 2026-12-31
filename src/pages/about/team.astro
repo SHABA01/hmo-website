@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PersonList from '../../components/PersonList.astro';
+import { management } from '../../data/people';
+---
+<Base title="Management team" description="Meet the management team of Sunbird Health.">
+  <PageHeader title="Management team" intro="The people who run Sunbird Health day to day from our head office in Abuja." crumbs={[{ label: 'About', href: '/about/' }]} />
+  <section class="section" aria-labelledby="hq-title">
+    <div class="wrap">
+      <h2 id="hq-title" class="divider">Head office management</h2>
+      <PersonList people={management} />
+    </div>
+  </section>
+  <section class="section section--mist" aria-labelledby="more-title">
+    <div class="wrap more">
+      <h2 id="more-title" class="visually-hidden">More of our people</h2>
+      <p class="lead">Meet the rest of our people, department by department, at our head office and across the regions.</p>
+      <p class="more__actions"><a class="btn btn--primary" href="/about/staff/">Meet our staff</a> <a class="btn btn--ghost" href="/careers/">Join our team</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .divider { display: flex; align-items: center; gap: 1.25rem; font-size: var(--step-2); margin-bottom: 2rem; }
+  .divider::after { content: ''; flex: 1; height: 2px; background: var(--leaf); }
+  .more .lead { margin-bottom: 1.25rem; }
+  .more__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+</style>

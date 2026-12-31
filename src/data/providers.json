@@ -1,0 +1,774 @@
+{
+ "updated": "2026-12-01",
+ "count": 96,
+ "providers": [
+  {
+   "name": "Sample Hospital Bauchi 1",
+   "address": "1 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "A",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Bauchi 2",
+   "address": "2 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "A",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Bauchi 3",
+   "address": "3 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Bauchi 4",
+   "address": "4 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Bauchi 5",
+   "address": "5 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Bauchi 6",
+   "address": "6 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Bauchi 7",
+   "address": "7 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Bauchi 8",
+   "address": "8 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Bauchi 9",
+   "address": "9 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Bauchi 10",
+   "address": "10 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "C",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Bauchi 11",
+   "address": "11 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Bauchi 12",
+   "address": "12 Sample Street, Bauchi",
+   "state": "Bauchi",
+   "region": "North East",
+   "band": "B",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Enugu 1",
+   "address": "1 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Enugu 2",
+   "address": "2 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Enugu 3",
+   "address": "3 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "C",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Enugu 4",
+   "address": "4 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "A+",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Enugu 5",
+   "address": "5 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "C",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Enugu 6",
+   "address": "6 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "A+",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Enugu 7",
+   "address": "7 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "A+",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Enugu 8",
+   "address": "8 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Enugu 9",
+   "address": "9 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "A",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Enugu 10",
+   "address": "10 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "A+",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Enugu 11",
+   "address": "11 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "C",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Enugu 12",
+   "address": "12 Sample Street, Enugu",
+   "state": "Enugu",
+   "region": "South East",
+   "band": "B",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital FCT 1",
+   "address": "1 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic FCT 2",
+   "address": "2 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic FCT 3",
+   "address": "3 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "A",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic FCT 4",
+   "address": "4 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "C",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre FCT 5",
+   "address": "5 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "C",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym FCT 6",
+   "address": "6 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital FCT 7",
+   "address": "7 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic FCT 8",
+   "address": "8 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "A",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic FCT 9",
+   "address": "9 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "A",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic FCT 10",
+   "address": "10 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "A",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre FCT 11",
+   "address": "11 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "C",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym FCT 12",
+   "address": "12 Sample Street, FCT",
+   "state": "FCT",
+   "region": "North Central",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Kaduna 1",
+   "address": "1 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Kaduna 2",
+   "address": "2 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Kaduna 3",
+   "address": "3 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "B",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Kaduna 4",
+   "address": "4 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "C",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Kaduna 5",
+   "address": "5 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "C",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Kaduna 6",
+   "address": "6 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "B",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Kaduna 7",
+   "address": "7 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Kaduna 8",
+   "address": "8 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Kaduna 9",
+   "address": "9 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "B",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Kaduna 10",
+   "address": "10 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "A+",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Kaduna 11",
+   "address": "11 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "A+",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Kaduna 12",
+   "address": "12 Sample Street, Kaduna",
+   "state": "Kaduna",
+   "region": "North West",
+   "band": "A",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Kano 1",
+   "address": "1 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "A",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Kano 2",
+   "address": "2 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Kano 3",
+   "address": "3 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "B",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Kano 4",
+   "address": "4 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "A",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Kano 5",
+   "address": "5 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "A+",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Kano 6",
+   "address": "6 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Kano 7",
+   "address": "7 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "A+",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Kano 8",
+   "address": "8 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Kano 9",
+   "address": "9 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "A+",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Kano 10",
+   "address": "10 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "B",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Kano 11",
+   "address": "11 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Kano 12",
+   "address": "12 Sample Street, Kano",
+   "state": "Kano",
+   "region": "North West",
+   "band": "B",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Lagos 1",
+   "address": "1 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Lagos 2",
+   "address": "2 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "A+",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Lagos 3",
+   "address": "3 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "A+",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Lagos 4",
+   "address": "4 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "A",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Lagos 5",
+   "address": "5 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Lagos 6",
+   "address": "6 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Lagos 7",
+   "address": "7 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Lagos 8",
+   "address": "8 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Lagos 9",
+   "address": "9 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "B",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Lagos 10",
+   "address": "10 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "A+",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Lagos 11",
+   "address": "11 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Lagos 12",
+   "address": "12 Sample Street, Lagos",
+   "state": "Lagos",
+   "region": "South West",
+   "band": "A+",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Oyo 1",
+   "address": "1 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "A+",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Oyo 2",
+   "address": "2 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Oyo 3",
+   "address": "3 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "A",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Oyo 4",
+   "address": "4 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "B",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Oyo 5",
+   "address": "5 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "C",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Oyo 6",
+   "address": "6 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Oyo 7",
+   "address": "7 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Oyo 8",
+   "address": "8 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "A+",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Oyo 9",
+   "address": "9 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "A+",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Oyo 10",
+   "address": "10 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "C",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Oyo 11",
+   "address": "11 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Oyo 12",
+   "address": "12 Sample Street, Oyo",
+   "state": "Oyo",
+   "region": "South West",
+   "band": "C",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Rivers 1",
+   "address": "1 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Rivers 2",
+   "address": "2 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Rivers 3",
+   "address": "3 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "C",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Rivers 4",
+   "address": "4 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "B",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Rivers 5",
+   "address": "5 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "B",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Rivers 6",
+   "address": "6 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "B",
+   "type": "Gym"
+  },
+  {
+   "name": "Sample Hospital Rivers 7",
+   "address": "7 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "C",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Clinic Rivers 8",
+   "address": "8 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "B",
+   "type": "Hospital or clinic"
+  },
+  {
+   "name": "Sample Eye Clinic Rivers 9",
+   "address": "9 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "A",
+   "type": "Eye clinic"
+  },
+  {
+   "name": "Sample Dental Clinic Rivers 10",
+   "address": "10 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "A+",
+   "type": "Dental clinic"
+  },
+  {
+   "name": "Sample Diagnostic Centre Rivers 11",
+   "address": "11 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "A+",
+   "type": "Diagnostic centre"
+  },
+  {
+   "name": "Sample Gym Rivers 12",
+   "address": "12 Sample Street, Rivers",
+   "state": "Rivers",
+   "region": "South South",
+   "band": "C",
+   "type": "Gym"
+  }
+ ]
+}

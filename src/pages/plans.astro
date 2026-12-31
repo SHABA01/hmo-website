@@ -1,0 +1,561 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CallBand from '../components/CallBand.astro';
+import { site } from '../data/site';
+import { intro, corporate, tiers, benefits, benefitsNote, conditions, exclusions, tiship, coreBenefits, planCards, bandsNote, naira } from '../data/plans';
+import PathToCareShort from '../components/PathToCareShort.astro';
+import { faqs } from '../data/home';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import Zoom from '../components/Zoom.astro';
+import { photo } from '../lib/images';
+
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+// The first home-page FAQ ("What types of health plans do you offer?") is answered by this page itself.
+const questions = faqs.slice(1);
+const jump = [
+  { id: 'corporate', title: 'Corporate plans', text: 'For organisations and groups' },
+  { id: 'compare', title: 'Our six plans', text: 'What each plan covers' },
+  { id: 'tiship', title: 'TISHIP', text: 'For students' },
+];
+---
+<Base title="Health plans" description="Corporate health plans for organisations and their staff, and TISHIP cover for students, from Sunbird Health.">
+  <PageHeader title="Health plans" intro={intro}>
+    <nav class="jump" aria-label="On this page">
+      <ul>
+        {jump.map((j) => (
+          <li>
+            <a href={`#${j.id}`}>
+              <span class="jump__title">{j.title}</span>
+              <span class="jump__text">{j.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="wrap">
+    <section class="plan" id="corporate" aria-labelledby="corporate-h">
+      <div class="plan__media">
+        {corporate.image
+          ? <Zoom group="plan-corporate" name={corporate.image} alt={corporate.imageAlt} widths={[480, 720, 960, 1200]} sizes="(max-width: 56rem) 92vw, 560px" />
+          : <PhotoPlaceholder ratio="4 / 3" class="plan__ph" />}
+      </div>
+      <div class="plan__body">
+        <h2 id="corporate-h">{corporate.title}</h2>
+        <p class="plan__for">{corporate.audience}</p>
+        {corporate.text.map((t) => <p>{t}</p>)}
+        <ul class="plan__facts">
+          {corporate.facts.map((f) => <li>{f}</li>)}
+        </ul>
+        <div class="plan__actions">
+          <a class="btn btn--primary" href="/get-cover/">Request cover</a>
+          <a class="btn btn--ghost" href={tel(site.phones.primary)}>Call {site.phones.primary}</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section section--mist" id="compare" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="compare__head">
+        <h2 id="compare-h">Our six plans</h2>
+        <p class="lead">Every plan includes our core benefits. Each plan after Standard Lite adds more cover and gives you a wider choice of providers. Premiums are per year.</p>
+      </div>
+
+      <div class="core" data-core>
+        <h3 class="core__title">Included in every plan</h3>
+        <ul class="core__list">
+          {coreBenefits.map((b) => <li>{b}</li>)}
+        </ul>
+        <button type="button" class="core__more" hidden data-core-more>Show all {coreBenefits.length} core benefits</button>
+      </div>
+
+      <div class="cards-wrap">
+        <ol class="cards" data-cards aria-label="Our six plans">
+          {planCards.map((c, i) => {
+            return (
+              <li class:list={['card', { 'card--top': i === planCards.length - 1 }]} id={`plan-${i}`}>
+                <div class="card__head">
+                  <p class="card__step">Plan {i + 1} of {planCards.length}</p>
+                  <h3 class="card__name">{c.name}</h3>
+                  <p class="card__bands">Provider bands {c.bands}{c.bands.includes('A+') && <span aria-hidden="true">*</span>}</p>
+                </div>
+                <div class="card__body">
+                  <dl class="card__price">
+                    <div><dt>Individual</dt><dd>{naira(c.individual)}<span> a year</span></dd></div>
+                    <div><dt>Family</dt><dd>{naira(c.family)}<span> a year</span></dd></div>
+                  </dl>
+                  <p class="card__min">At least {c.minPrincipals} principals to activate</p>
+                  <ul class="card__list">
+                    {c.items.map((it) => (
+                      <li class:list={{ 'is-no': it.value === false }}>
+                        <span class="card__k">{it.label}</span>
+                        <span class="card__v">{it.value === true ? 'Covered' : it.value === false ? 'Not covered' : it.value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a class="btn btn--primary card__cta" href={`/get-cover/?plan=${encodeURIComponent(c.name)}`}>Request this plan<span class="visually-hidden">: {c.name}</span></a>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <p class="cards__note">* {bandsNote} {benefitsNote}</p>
+
+      {/* PlanFit signpost. */}
+      <aside class="fit" aria-labelledby="fit-h">
+        <div>
+          <h3 id="fit-h">Not sure which plan fits?</h3>
+          <p>Use PlanFit to choose the cover your people need, such as hospital days, surgery or dental limits. We’ll show the plan that matches, and our Underwriting team can tailor a package for you.</p>
+        </div>
+        <a class="btn btn--leaf" href="/plans/planfit/">Try PlanFit</a>
+      </aside>
+
+      <details class="full">
+        <summary>See the full benefit table</summary>
+      {/* Phones: pick a plan, see its benefits in one column; optionally compare with a second plan.
+          Shown only with JavaScript on narrow screens; otherwise the full table below is used. */}
+      <div class="picker" hidden data-a="2" data-b="">
+        <div class="picker__bar">
+          <p class="picker__label" id="picker-plans">Choose a plan</p>
+          <div class="picker__plans" role="group" aria-labelledby="picker-plans">
+            {tiers.map((t, i) => <button type="button" class="picker__plan" data-i={i} aria-pressed={i === 2 ? 'true' : 'false'}>{t}</button>)}
+          </div>
+          <label class="picker__cmp">
+            <span>Compare with</span>
+            <select data-compare>
+              <option value="">No other plan</option>
+              {tiers.map((t, i) => <option value={i}>{t}</option>)}
+            </select>
+          </label>
+          <div class="picker__cols" aria-hidden="true"><span class="picker__colA"></span><span class="picker__colB"></span></div>
+        </div>
+        {benefits.map((g, gi) => (
+          <details class="picker__group" open={gi < 2}>
+            <summary>{g.title}<span class="picker__n">{g.rows.length}</span></summary>
+            {g.note && <p class="picker__note">{g.note}</p>}
+            <ul>
+              {g.rows.map((r) => (
+                <li class="picker__row">
+                  <span class="picker__benefit">{r.label}</span>
+                  <span class="picker__vals">
+                    {r.cells.map((c, i) => (
+                      <span class:list={['v', typeof c === 'string' ? 'v--text' : c ? 'v--yes' : 'v--no']} data-i={i} hidden={i !== 2}>
+                        {typeof c === 'string' ? c
+                          : c ? <><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Covered</span></>
+                          : <><span aria-hidden="true">–</span><span class="visually-hidden">Not covered</span></>}
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+      <div class="compare__tools" hidden>
+        <p>Tap a heading to show or hide that group.</p>
+        <button type="button" class="compare__all" data-compare-all>Show all benefits</button>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-h">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Benefit</span></th>
+              {tiers.map((t) => <th scope="col">{t}</th>)}
+            </tr>
+          </thead>
+          {benefits.map((g, gi) => (
+            <tbody class="compare__section" data-open={gi < 2 ? 'true' : 'false'}>
+              <tr class="compare__group">
+                <th scope="rowgroup" colspan={tiers.length + 1}>
+                  <button type="button" class="compare__toggle" aria-expanded="true">
+                    <span class="compare__title">{g.title}</span>
+                    <span class="compare__count">{g.rows.length} {g.rows.length === 1 ? 'benefit' : 'benefits'}</span>
+                    <svg class="compare__chev" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </th>
+              </tr>
+              {g.note && <tr class="compare__note"><td colspan={tiers.length + 1}>{g.note}</td></tr>}
+              {g.rows.map((r) => (
+                <tr class:list={{ 'is-limit': r.label.startsWith('Limit for all') }}>
+                  <th scope="row">{r.label}</th>
+                  {r.cells.map((c) =>
+                    typeof c === 'string' ? <td class="is-text">{c}</td>
+                    : c ? <td class="is-yes"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Covered</span></td>
+                    : <td class="is-no"><span aria-hidden="true">–</span><span class="visually-hidden">Not covered</span></td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      </details>
+
+      <div class="small-print">
+        <div>
+          <h3>Good to know</h3>
+          <ul>{conditions.map((c) => <li>{c}</li>)}</ul>
+        </div>
+        <div>
+          <h3>What our plans don’t cover</h3>
+          <ul class="cols">{exclusions.map((e) => <li>{e}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="plan plan--flip" id="tiship" aria-labelledby="tiship-h">
+      <div class="plan__media">
+        <Zoom group="plan-tiship" name={tiship.image} alt={tiship.imageAlt} widths={[480, 720, 960, 1200]} sizes="(max-width: 56rem) 92vw, 560px" />
+      </div>
+      <div class="plan__body">
+        <h2 id="tiship-h">{tiship.title}</h2>
+        <p class="plan__for">{tiship.audience}</p>
+        {tiship.text.map((t) => <p>{t}</p>)}
+        <h3 class="plan__sub">{tiship.benefitsTitle}</h3>
+        <ul class="plan__facts">{tiship.benefits.map((b) => <li>{b}</li>)}</ul>
+        <p class="plan__small">{tiship.benefitsNote}</p>
+        <div class="plan__actions">
+          <a class="btn btn--primary" href={tel(site.phones.primary)}>Call {site.phones.primary}</a>
+          <a class="btn btn--ghost" href="/providers/">Find a provider</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section section--mist" id="path" aria-labelledby="enrol-title">
+    <div class="wrap">
+      <div class="enrol__head">
+        <h2 id="enrol-title">Your path to care</h2>
+        <p class="lead">We enrol people through their organisation, association or group, and there is no waiting period: cover starts as soon as you are registered.</p>
+      </div>
+      <PathToCareShort />
+      <p class="enrol__start">When you visit a provider, show your enrollee ID card or give your policy number. In an emergency, go to the nearest hospital or health facility, even if it isn’t in our network, then call our call centre. To enrol your organisation or association, <a href="/get-cover/">send us a request</a>, call <a href={tel(site.phones.primary)}>{site.phones.primary}</a> or visit <a href="/contact/#offices">one of our offices</a>.</p>
+      <p class="enrol__more"><a href="/#path-to-care">See the full journey, step by step</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="questions-title">
+    <div class="wrap questions__grid">
+      <div>
+        <h2 id="questions-title">Questions</h2>
+        <p>Can’t find your answer? Call us on <a href={tel(site.phones.primary)}>{site.phones.primary}</a>.</p>
+        <a class="btn btn--ghost" href="/providers/">Find a provider</a>
+      </div>
+      <div class="questions">
+        {questions.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CallBand title="Want cover for your organisation?" />
+</Base>
+
+<script>
+  // Compare benefits: each group (Everyday care, Tests and scans, …) opens and closes.
+  // The first two groups start open. Without JavaScript every group stays open.
+  const table = document.querySelector<HTMLTableElement>('.compare');
+  if (table) {
+    const sections = [...table.querySelectorAll<HTMLElement>('.compare__section')];
+    const tools = document.querySelector<HTMLElement>('.compare__tools')!;
+    const allBtn = document.querySelector<HTMLButtonElement>('[data-compare-all]')!;
+    const set = (sec: HTMLElement, open: boolean) => {
+      sec.classList.toggle('is-closed', !open);
+      sec.querySelector('.compare__toggle')!.setAttribute('aria-expanded', String(open));
+    };
+    const sync = () => {
+      const allOpen = sections.every((s) => !s.classList.contains('is-closed'));
+      allBtn.textContent = allOpen ? 'Hide details' : 'Show all benefits';
+      allBtn.dataset.state = allOpen ? 'open' : 'closed';
+    };
+    sections.forEach((sec) => {
+      set(sec, sec.dataset.open === 'true');
+      sec.querySelector('.compare__toggle')!.addEventListener('click', () => { set(sec, sec.classList.contains('is-closed')); sync(); });
+    });
+    allBtn.addEventListener('click', () => {
+      const open = allBtn.dataset.state !== 'open';
+      sections.forEach((sec, i) => set(sec, open || i < 2));
+      sync();
+      if (!open) document.getElementById('compare')?.scrollIntoView({ block: 'start' });
+    });
+    tools.hidden = false;
+    table.classList.add('is-interactive');
+    sync();
+  }
+</script>
+
+<script>
+  // Phone plan picker (see markup above). Shows one plan's values, or two side by side.
+  const picker = document.querySelector<HTMLElement>('.picker');
+  if (picker) {
+    const narrow = window.matchMedia('(max-width: 48rem)');
+    const plans = [...picker.querySelectorAll<HTMLButtonElement>('.picker__plan')];
+    const cmp = picker.querySelector<HTMLSelectElement>('[data-compare]')!;
+    const names = plans.map((b) => b.textContent!.trim());
+    const render = () => {
+      const a = picker.dataset.a!, b = picker.dataset.b!;
+      plans.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.i === a)));
+      [...cmp.options].forEach((o) => { o.disabled = o.value === a; });
+      if (cmp.value === a) { cmp.value = ''; picker.dataset.b = ''; }
+      picker.querySelectorAll<HTMLElement>('.v').forEach((v) => { v.hidden = !(v.dataset.i === a || v.dataset.i === picker.dataset.b); v.style.order = v.dataset.i === a ? '0' : '1'; });
+      picker.classList.toggle('is-compare', picker.dataset.b !== '');
+      picker.querySelector('.picker__colA')!.textContent = names[+a];
+      picker.querySelector('.picker__colB')!.textContent = picker.dataset.b !== '' ? names[+picker.dataset.b!] : '';
+    };
+    plans.forEach((btn) => btn.addEventListener('click', () => { picker.dataset.a = btn.dataset.i!; render(); }));
+    cmp.addEventListener('change', () => { picker.dataset.b = cmp.value; render(); });
+    const apply = () => {
+      const on = narrow.matches;
+      picker.hidden = !on;
+      document.querySelector('#compare .table-scroll')?.toggleAttribute('hidden', on);
+      document.querySelector<HTMLElement>('.compare__tools')?.classList.toggle('is-off', on);
+    };
+    narrow.addEventListener('change', apply);
+    render(); apply();
+  }
+</script>
+
+<script>
+  // Core benefits: on phones show the first six, with a button for the rest.
+  const core = document.querySelector<HTMLElement>('[data-core]');
+  if (core) {
+    const more = core.querySelector<HTMLButtonElement>('[data-core-more]')!;
+    core.classList.add('is-short');
+    more.hidden = false;
+    const label = more.textContent;
+    more.addEventListener('click', () => {
+      const short = core.classList.toggle('is-short');
+      more.textContent = short ? label : 'Show fewer';
+    });
+  }
+</script>
+
+<style>
+  /* Jump links in the title band: a smaller echo of the home page's audience doors */
+  .jump { margin-top: 2rem; }
+  .jump ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; max-width: 56rem; }
+  .jump a {
+    display: block; height: 100%; padding: 0.9rem 1.15rem;
+    background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-s);
+    color: var(--ink); text-decoration: none;
+  }
+  .jump a:hover { border-color: var(--navy); color: var(--ink); }
+  .jump__title { display: block; font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; line-height: 1.2; color: var(--navy); }
+  .jump__text { display: block; color: var(--muted); font-size: 1rem; }
+
+  /* Plan blocks */
+  .plan {
+    display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center;
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+  .plan--flip .plan__media { order: 2; }
+  .plan__media :global(.plan__ph) { border-radius: var(--radius-l); }
+  .plan__media :global(.zoom img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .plan h2 { margin-bottom: 0.2em; }
+  .plan__for { color: var(--leaf-deep); font-weight: 600; font-size: var(--step-1); line-height: 1.3; margin-bottom: 1rem; }
+  .plan__facts { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+  .plan__facts li { position: relative; padding-left: 1.75rem; }
+  .plan__facts li::before {
+    content: ''; position: absolute; left: 0; top: 0.5em; width: 0.85rem; height: 0.85rem;
+    border-radius: 50%; background: var(--leaf); box-shadow: inset 0 0 0 3px var(--white), 0 0 0 2px var(--navy);
+  }
+  .plan__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+
+
+
+  /* Plan cards */
+  .core { background: var(--white); border-radius: var(--radius-l); padding: clamp(1.25rem, 3vw, 1.75rem); }
+  .core__title { font-size: var(--step-1); margin-bottom: 1rem; }
+  .core__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.6rem 2rem; }
+  .core__list li { position: relative; padding-left: 1.75rem; line-height: 1.4; }
+  .core__list li::before {
+    content: ''; position: absolute; left: 0; top: 0.12em; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+    background: var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%23171963' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+  }
+  .core__more { display: none; }
+  .cards-wrap { margin-top: 1.5rem; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .card { background: var(--white); border-radius: var(--radius-l); overflow: hidden; display: flex; flex-direction: column; border: 2px solid transparent; }
+  .card__head { background: var(--navy); color: var(--white); padding: 1.25rem 1.5rem; }
+  .card--top { border-color: var(--leaf); }
+  .card--top .card__head { background: var(--leaf); color: var(--navy); }
+  .card__step { margin: 0 0 0.2rem; font-size: 0.85rem; font-weight: 600; opacity: 0.8; }
+  .card__name { margin: 0; font-size: var(--step-2); line-height: 1.15; color: inherit; }
+  .card__bands { margin: 0.4rem 0 0; font-size: 0.95rem; font-weight: 600; }
+  .card__body { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; flex: 1; }
+  .card__lead { margin: 0; color: var(--muted); font-size: 1rem; }
+  .card__lead strong { color: var(--navy); }
+  .card__price { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .card__price div { background: var(--mist); border-radius: var(--radius-s); padding: 0.6rem 0.75rem; }
+  .card__price dt { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .card__price dd { margin: 0.1rem 0 0; font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); color: var(--navy); line-height: 1.2; }
+  .card__price dd span { display: block; font-family: var(--font-body); font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+  .card__min { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--leaf-deep); }
+  .card__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; font-size: 0.95rem; border-top: 1px solid var(--line); }
+  .card__list li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.25rem 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); line-height: 1.35; }
+  .card__k { color: var(--ink); }
+  .card__v { color: var(--navy); font-weight: 600; text-align: right; }
+  .card__list li.is-no .card__v { color: var(--muted); font-weight: 400; }
+  .card__cta { margin-top: auto; align-self: stretch; text-align: center; justify-content: center; white-space: normal; }
+  .cards__note { margin: 1.25rem 0 0; color: var(--muted); font-size: 0.95rem; max-width: 70ch; }
+  .full { margin-top: 1.75rem; }
+  .plan__sub { font-size: var(--step-1); margin: 1.75rem 0 0; }
+  .plan__small { margin: 0.9rem 0 0; font-size: 0.95rem; color: var(--muted); }
+  .picker__note { margin: 0 0 0.5rem; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+  .full > summary {
+    display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer; list-style: none;
+    font-weight: 600; color: var(--navy); padding: 0.7rem 1.2rem; border: 2px solid var(--navy); border-radius: 999px; background: var(--white);
+  }
+  .full > summary::-webkit-details-marker { display: none; }
+  .full > summary::after { content: '+'; font-size: 1.25rem; line-height: 1; color: var(--leaf-deep); }
+  .full[open] > summary::after { content: '\2212'; }
+  .full[open] > summary { margin-bottom: 1.25rem; }
+  .full > summary:focus-visible { outline: 3px solid var(--leaf-deep); outline-offset: 3px; }
+  @media (max-width: 64rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 48rem) {
+    .core.is-short .core__list li:nth-child(n + 7) { display: none; }
+    .core__more { display: inline-block; margin-top: 0.9rem; font: inherit; font-weight: 600; color: var(--navy-700); background: none; border: 0; padding: 0.4rem 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+    .core__more[hidden] { display: none; }
+    /* Phones: cards stack, each at its own height. */
+    .cards { grid-template-columns: 1fr; gap: 1rem; }
+    .card__head { padding: 1.1rem 1.25rem; }
+    .card__body { padding: 1.1rem 1.25rem 1.25rem; }
+  }
+
+  /* Phone plan picker */
+  .picker[hidden], .table-scroll[hidden], .compare__tools.is-off { display: none !important; }
+  .picker__bar { position: sticky; top: 4.5rem; z-index: 2; background: var(--mist); padding: 0.5rem 0 0.75rem; margin-bottom: 0.5rem; }
+  .picker__label { margin: 0 0 0.5rem; font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+  .picker__plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+  .picker__plan {
+    font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1.2; padding: 0.6rem 0.35rem; min-height: 2.75rem;
+    border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--white); color: var(--navy); cursor: pointer;
+  }
+  .picker__plan[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .picker__plan:focus-visible, .picker__cmp select:focus-visible { outline: 3px solid var(--leaf-deep); outline-offset: 2px; }
+  .picker__cmp { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; font-size: 0.95rem; color: var(--muted); }
+  .picker__cmp select { flex: 1; font: inherit; color: var(--navy); font-weight: 600; padding: 0.5rem 0.6rem; border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--white); }
+  .picker__cols { display: none; }
+  .picker.is-compare .picker__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.75rem 0 0 auto; width: 58%; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--navy); }
+  .picker__colA { color: var(--white); background: var(--navy); border-radius: var(--radius-s); padding: 0.25rem; }
+  .picker__colB { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 0.2rem; }
+  .picker__group { background: var(--white); border-radius: var(--radius-l); margin-top: 0.75rem; overflow: hidden; }
+  .picker__group summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); color: var(--navy); cursor: pointer; list-style: none; }
+  .picker__group summary::-webkit-details-marker { display: none; }
+  .picker__n { font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  .picker__group summary::after { content: '+'; font-size: 1.4rem; line-height: 1; color: var(--leaf-deep); }
+  .picker__group[open] summary::after { content: '\2212'; }
+  .picker__group[open] .picker__n { display: none; }
+  .picker__group ul { list-style: none; margin: 0; padding: 0 1.15rem 0.5rem; }
+  .picker__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.35; }
+  .picker__benefit { flex: 1; min-width: 0; }
+  .picker__vals { display: flex; gap: 0.5rem; flex: none; max-width: 45%; }
+  .picker.is-compare .picker__vals { width: 58%; max-width: none; }
+  .picker.is-compare .v { flex: 1 1 0; text-align: center; justify-content: center; }
+  .v { display: inline-flex; align-items: center; justify-content: flex-end; font-weight: 600; color: var(--navy); text-align: right; }
+  .v[hidden] { display: none; }
+  .v--yes { color: var(--leaf-deep); }
+  .v--no { color: var(--muted); }
+  .v--text { font-size: 0.92rem; }
+  .picker.is-compare .picker__row { align-items: flex-start; }
+
+  /* Comparison table */
+  .compare__head { margin-bottom: 2rem; }
+  .table-scroll { position: relative; overflow-x: auto; background: var(--white); border-radius: var(--radius-l); border: 1px solid var(--line); }
+  .table-scroll:focus-visible { outline-offset: 4px; }
+  .compare { width: 100%; min-width: 56rem; border-collapse: collapse; font-size: 1rem; line-height: 1.4; }
+  .compare thead th {
+    background: var(--navy); color: var(--white);
+    font-weight: 600; font-size: 0.95rem; padding: 1rem 0.5rem; text-align: center; vertical-align: bottom;
+  }
+  .compare thead th:first-child { text-align: left; }
+  .compare th[scope='row'] { text-align: left; font-weight: 400; color: var(--ink); padding: 0.7rem 1rem 0.7rem 1.25rem; width: 34%; }
+  .compare td { text-align: center; padding: 0.7rem 0.5rem; }
+  .compare__note td { text-align: left; padding: 0.5rem 1.25rem; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+  .compare tr.is-limit th, .compare tr.is-limit td { font-weight: 600; color: var(--navy); background: #f6f8fc; }
+  .compare .is-text { font-size: 0.9rem; }
+  .compare tbody tr + tr th, .compare tbody tr + tr td { border-top: 1px solid var(--line); }
+  .compare__group th {
+    text-align: left; padding: 1.4rem 1.25rem 0.6rem; font-family: var(--font-display);
+    font-weight: 700; font-size: var(--step-0); color: var(--navy); background: var(--white);
+  }
+  /* Group headings are buttons that open and close their group */
+  .compare__toggle { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 0.75rem; cursor: default; font: inherit; color: inherit; }
+  .compare__count, .compare__chev { display: none; }
+  .is-interactive .compare__group th { padding: 0; border-top: 1px solid var(--line); }
+  .is-interactive tbody:first-of-type .compare__group th { border-top: 0; }
+  .is-interactive .compare__toggle { display: flex; width: 100%; padding: 1.1rem 1.25rem; cursor: pointer; }
+  .is-interactive .compare__toggle:hover { background: var(--mist); }
+  .is-interactive .compare__toggle:focus-visible { outline: 3px solid var(--navy); outline-offset: -3px; }
+  .is-interactive .compare__count { display: inline; margin-left: auto; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+  .is-interactive .compare__chev { display: block; flex: none; width: 1.75rem; height: 1.75rem; padding: 0.2rem; border-radius: 50%; background: var(--mist); color: var(--navy); transition: transform 0.25s ease; }
+  .is-interactive .compare__toggle[aria-expanded='true'] .compare__chev { transform: rotate(180deg); }
+  .is-interactive .compare__toggle[aria-expanded='true'] .compare__count { visibility: hidden; }
+  .compare__section.is-closed tr:not(.compare__group) { display: none; }
+  .compare__tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; margin-bottom: 0.75rem; }
+  .compare__tools[hidden] { display: none; }
+  .compare__tools p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .compare__all { font: inherit; font-weight: 600; color: var(--navy-700); background: none; border: 0; padding: 0.5rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; }
+  @media (prefers-reduced-motion: reduce) { .is-interactive .compare__chev { transition: none; } }
+  .is-yes { color: var(--leaf-deep); }
+  .is-yes svg { vertical-align: middle; }
+  .is-no { color: #9aa0b8; }
+  .is-text { font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+
+  .small-print { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 5vw, 4rem); margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+  .small-print h3 { font-size: var(--step-1); }
+  .small-print ul { margin: 0; padding-left: 1.2rem; font-size: 1rem; color: var(--muted); }
+  .small-print li { margin-bottom: 0.45rem; }
+  .small-print li::marker { color: var(--leaf-deep); }
+  .small-print .cols { columns: 2 16rem; column-gap: 2.5rem; }
+  .small-print .cols li { break-inside: avoid; }
+
+  /* Enrolment steps */
+  .enrol__head { margin-bottom: 2.5rem; }
+  .enrol__more { margin: 1rem 0 0; font-weight: 600; }
+  .enrol__start { margin: 2.5rem 0 0; font-size: var(--step-1); line-height: 1.5; }
+  .enrol__start a { font-weight: 600; white-space: nowrap; }
+
+  /* Questions */
+  .questions__grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 6vw, 5rem); }
+  /* Same open-and-close style as "Common questions" on the home page (cards are mist here, on a white band) */
+  .questions details { background: var(--mist); border-radius: var(--radius-s); margin-bottom: 0.75rem; }
+  .questions summary {
+    cursor: pointer; list-style: none; padding: 1.1rem 3.25rem 1.1rem 1.25rem; position: relative;
+    font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); color: var(--navy); line-height: 1.3;
+  }
+  .questions summary::-webkit-details-marker { display: none; }
+  .questions summary::after {
+    content: '+'; position: absolute; right: 1.25rem; top: 50%; translate: 0 -50%;
+    font-family: var(--font-body); font-size: 1.75rem; font-weight: 400; color: var(--leaf-deep);
+  }
+  .questions details[open] summary::after { content: '−'; }
+  .questions summary:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: var(--radius-s); }
+  .questions details p { padding: 0 1.25rem 1.25rem; margin: 0; color: var(--muted); max-width: 68ch; }
+
+  @media (max-width: 56rem) {
+    .plan, .questions__grid, .small-print { grid-template-columns: 1fr; }
+    .plan--flip .plan__media { order: 0; }
+    .plan__media { max-width: 36rem; }
+  }
+  @media (max-width: 44rem) {
+    .jump ul { grid-template-columns: 1fr; }
+    .plan__actions .btn { flex: 1 1 100%; }
+  }
+  .fit { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+    background: var(--navy); color: var(--white); border-radius: var(--radius-l); padding: 1.5rem clamp(1.25rem, 3vw, 2rem); }
+  .fit h3 { color: var(--white); font-size: var(--step-1); margin: 0 0 0.35rem; }
+  .fit p { margin: 0; color: #d5d9ef; max-width: 60ch; }
+</style>

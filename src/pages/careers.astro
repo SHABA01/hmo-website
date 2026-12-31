@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { careers, jobs } from '../data/careers';
+import Zoom from '../components/Zoom.astro';
+import { photo } from '../lib/images';
+import { focus } from '../lib/focus';
+
+const open = jobs.filter((j) => j.open);
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const mailto = (title: string, subject?: string) => `mailto:${careers.email}?subject=${encodeURIComponent(subject ?? `Application: ${title}`)}`;
+const team = [
+  { image: 'staff-1', alt: 'Sample illustration of colleagues at the office' },
+  { image: 'staff-2', alt: 'Sample illustration of colleagues outdoors' },
+  { image: 'staff-3', alt: 'Sample illustration of a team' },
+];
+---
+<Base title="Careers" description="Build your career with Sunbird Health. Current vacancies and what it is like to work with us.">
+  <PageHeader title={careers.title} intro={careers.intro} heroPlaceholder="Team photo coming soon" />
+
+  <section class="section" aria-labelledby="work-title">
+    <div class="wrap work">
+      <div>
+        <h2 id="work-title">Working at Sunbird</h2>
+        {careers.body.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="values">
+        <h3>What we value</h3>
+        <ul>{careers.values.map((v) => <li>{v}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist" id="vacancies" aria-labelledby="jobs-title">
+    <div class="wrap">
+      <h2 id="jobs-title">Current vacancies</h2>
+      {open.length === 0 ? (
+        <p class="lead">There are no open vacancies at the moment. You can still send your CV to <a href={`mailto:${careers.email}`}>{careers.email}</a>.</p>
+      ) : (
+        open.map((j) => (
+          <article class="job" id={j.id} aria-labelledby={`${j.id}-h`}>
+            {j.images.length > 0 && (
+              <div class="job__media">
+                <div class="slides" aria-hidden="true" style={`--n: ${j.images.length}`}>
+                  {j.images.map((im, i) => (
+                    <Image src={photo(im)} alt="" widths={[360, 540, 720]} sizes="(max-width: 56rem) 92vw, 22rem" loading={i === 0 ? 'eager' : 'lazy'} style={`--i: ${i}`} />
+                  ))}
+                </div>
+                <span class="job__tag">We’re hiring</span>
+              </div>
+            )}
+            <div class="job__body">
+              <h3 id={`${j.id}-h`} class="job__title">{j.title}</h3>
+              <ul class="job__meta">
+                <li><span>Location</span> {j.location}</li>
+                {j.type && <li><span>Type</span> {j.type}</li>}
+                {j.closes && <li><span>Closing date</span> <time datetime={j.closes}>{fmt(j.closes)}</time></li>}
+              </ul>
+              <p class="job__summary">{j.summary}</p>
+              <div class="job__sections">
+                {j.sections.map((s) => (
+                  <div>
+                    <h4>{s.title}</h4>
+                    <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+              <div class="job__apply">
+                <p><strong>How to apply:</strong> {j.apply}</p>
+                <a class="btn btn--primary" href={mailto(j.title, j.subject)}>Apply by email</a>
+              </div>
+            </div>
+          </article>
+        ))
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="team-photos">
+        {team.map((t) => <li><Zoom group="team" name={t.image} alt={t.alt} widths={[400, 640, 960]} sizes="(max-width: 40rem) 92vw, 30vw" /></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .work { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .values { background: var(--mist); border-radius: var(--radius-l); padding: 1.75rem 2rem; }
+  .values h3 { margin-bottom: 1rem; }
+  .values ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .values li { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; color: var(--navy); font-size: var(--step-1); }
+  .values li::before { content: ''; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--leaf); flex: none; }
+
+  /* Vacancy: picture and details are two separate blocks, like "Get cover for your organisation".
+     The picture stays in place (just under the menu bar) while the details scroll with the page. */
+  .job {
+    margin-top: 2rem; display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start;
+  }
+  /* Each further vacancy starts below a divider. */
+  .job + .job { margin-top: clamp(2.5rem, 6vw, 4rem); padding-top: clamp(2.5rem, 6vw, 4rem); border-top: 2px solid var(--line); }
+  .job__media {
+    position: sticky; top: 7rem; height: min(36rem, calc(100vh - 9rem)); min-height: 22rem;
+    background: var(--navy); border-radius: var(--radius-l); overflow: hidden;
+  }
+  /* Slideshow: each picture fades in, holds, then fades out; no controls. */
+  .slides { position: absolute; inset: 0; }
+  .slides img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%;
+    opacity: 0; animation: job-fade calc(var(--n) * 5s) infinite; animation-delay: calc(var(--i) * 5s);
+  }
+  .slides img:first-child { opacity: 1; }
+  @keyframes job-fade {
+    0% { opacity: 0; transform: scale(1.04); }
+    4% { opacity: 1; }
+    17% { opacity: 1; }
+    22% { opacity: 0; transform: scale(1); }
+    100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .slides img { animation: none; } .slides img:not(:first-child) { display: none; } }
+  .job__tag {
+    position: absolute; left: 1rem; top: 1rem; padding: 0.4rem 0.9rem; border-radius: 999px; z-index: 1;
+    background: var(--leaf); color: var(--navy); font-weight: 700; font-size: 0.95rem;
+  }
+  .job__body { background: var(--white); border-radius: var(--radius-l); padding: clamp(1.75rem, 4vw, 2.75rem); }
+  .job__title { font-size: var(--step-3); margin-bottom: 0.75rem; }
+  .job__meta { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-weight: 600; color: var(--navy); }
+  .job__meta span { display: block; font-weight: 400; font-size: var(--step--1); color: var(--muted); }
+  .job__summary { font-size: var(--step-1); line-height: 1.55; color: var(--ink); }
+  .job__sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin-top: 1.5rem; }
+  .job__sections h4 { font-size: var(--step-0); margin-bottom: 0.5rem; }
+  .job__sections ul { margin: 0; padding-left: 1.15rem; color: var(--muted); font-size: 1rem; }
+  .job__sections li { margin-bottom: 0.35rem; }
+  .job__sections li::marker { color: var(--leaf-deep); }
+  .job__apply { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .job__apply p { margin: 0; max-width: 52ch; }
+
+  .team-photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .team-photos :global(.zoom img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  @media (max-width: 64rem) { .job__sections { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) {
+    .work { grid-template-columns: 1fr; }
+    .job { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .job__media { position: relative; top: auto; width: 100%; height: auto; min-height: 0; aspect-ratio: 1 / 1; }
+    .slides img { object-position: 50% 12%; }
+  }
+  @media (min-width: 40rem) and (max-width: 56rem) {
+    .job__media { aspect-ratio: 16 / 10; }
+    .slides img { object-position: 50% 18%; }
+  }
+  @media (max-width: 40rem) { .team-photos { grid-template-columns: 1fr; } .team-photos :global(.zoom img) { aspect-ratio: 4 / 3; } }
+</style>
+

@@ -1,0 +1,408 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CallBand from '../components/CallBand.astro';
+import PathToCare from '../components/PathToCare.astro';
+import { site } from '../data/site';
+import { hero, audiences, stats, about, services, reasons, plans, testimonials, faqs, partners } from '../data/home';
+import { getPosts } from '../lib/news';
+const latest = (await getPosts()).filter((p) => p.category === 'Company news' && p.image).slice(0, 2);
+import { photo, person, partner } from '../lib/images';
+import { focus } from '../lib/focus';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const planImages: Record<string, string | null> = { corporate: null, tiship: 'students' };
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base description={`${site.tagline}. ${site.description}`}>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <h1 id="hero-title">{hero.title}</h1>
+        <p class="lead">{hero.lead}</p>
+
+        <h2 class="hero__ask">Who is the cover for?</h2>
+        <ul class="doors">
+          {audiences.map((a) => (
+            <li>
+              <a class="door" href={a.href}>
+                <span class="door__title">{a.title}</span>
+                <span class="door__text">{a.text}</span>
+                <span class="door__action">{a.action}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <figure class="hero__media">
+        <Image
+          src={photo('head-office')} {...focus('head-office')}
+          alt="Sample illustration of an office building"
+          widths={[400, 526, 800, 993]}
+          sizes="(max-width: 56rem) 90vw, 526px"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>Our head office in Abuja</figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <dl class="stats">
+        {stats.map((s) => (
+          <div class="stats__item">
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section about" aria-labelledby="about-title">
+    <div class="wrap about__grid">
+      <div class="about__photo">
+        <Image src={person('person-1')} alt={`${about.person.name}, ${about.person.role}`} widths={[360, 560]} sizes="(max-width: 48rem) 80vw, 420px" />
+      </div>
+      <div>
+        <h2 id="about-title">{about.title}</h2>
+        {about.body.map((p) => <p>{p}</p>)}
+        <p class="about__sig"><strong>{about.person.name}</strong><br />{about.person.role}</p>
+        <a class="btn btn--ghost" href="/about/">About Sunbird Health</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="section section--mist" aria-labelledby="plans-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="plans-title">Health plans</h2>
+        <p class="lead">We cover staff through their employers, and students through TISHIP.</p>
+      </div>
+      <div class="plans">
+        {plans.map((p) => (
+          <article class="plan" id={`plan-${p.id}`}>
+            {planImages[p.id]
+              ? <Image src={photo(planImages[p.id]!)} {...focus(planImages[p.id]!)} alt="" widths={[400, 640]} sizes="(max-width: 56rem) 90vw, 400px" />
+              : <PhotoPlaceholder class="plan__ph" />}
+            <div class="plan__body">
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <a href={`/plans/#${p.id}`}>Read about {p.title === 'TISHIP' ? 'TISHIP' : `${p.title.toLowerCase()} plans`}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="plans__fit">Not sure which plan suits your staff? <a href="/plans/planfit/">Try PlanFit</a> and see how each plan would cover an operation, a new baby or a long-term condition.</p>
+    </div>
+  </section>
+
+  <!-- Why Sunbird -->
+  <section class="section why" aria-labelledby="why-title">
+    <div class="wrap why__grid">
+      <div class="why__intro">
+        <h2 id="why-title">Why choose Sunbird</h2>
+        <p>We are more than a health insurer. We are your partner in managed care.</p>
+      </div>
+      <ul class="reasons">
+        {reasons.map((r) => (
+          <li>
+            <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#6bd43f" /><path d="M8 14.5l4 4 8-9" fill="none" stroke="#171963" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <div>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Your path to care -->
+  <PathToCare />
+
+  <!-- Services -->
+  <section class="section" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="services-title">More than cover: care that counts</h2>
+        <a class="btn btn--ghost" href="/services/">All services</a>
+      </div>
+      <ul class="services">
+        {services.map((s) => (
+          <li class="service">
+            <Image src={photo(s.image)} {...focus(s.image)} alt="" widths={[160, 320]} sizes="160px" />
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section section--mist" aria-labelledby="voices-title">
+    <div class="wrap">
+      <h2 id="voices-title">What our members say</h2>
+      <div class="quotes">
+        {testimonials.map((t) => (
+          <figure class="quote">
+            <blockquote><p>{t.quote}</p></blockquote>
+            <figcaption>
+              {t.image ? <Image src={person(t.image)} alt="" width={56} height={56} /> : <span class="quote__initial" aria-hidden="true">V</span>}
+              {t.name}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Partners -->
+  <section class="section partners-section" aria-labelledby="partners-title">
+    <div class="wrap">
+      <h2 id="partners-title" class="partners-title">Organisations we work with</h2>
+      <div class="marquee" style={`--duration: ${partners.length * 5}s`} data-marquee>
+        <ul class="marquee__track">
+          {[0, 1].map((copy) => partners.map((p) => (
+            <li aria-hidden={copy === 1 ? 'true' : undefined}>
+              {p.url ? (
+                <a href={p.url} target="_blank" rel="noopener" tabindex={copy === 1 ? -1 : undefined} title={`${p.name} (opens their website)`}>
+                  <Image src={partner(p.file)} alt={copy === 1 ? '' : `${p.name} (opens their website in a new tab)`} widths={[180, 360]} sizes="180px" />
+                </a>
+              ) : (
+                <Image src={partner(p.file)} alt={copy === 1 ? '' : p.name} widths={[180, 360]} sizes="180px" />
+              )}
+            </li>
+          )))}
+        </ul>
+        <button type="button" class="marquee__toggle" data-marquee-toggle aria-pressed="false">
+          <span class="marquee__pause">Pause</span><span class="marquee__play">Play</span><span class="visually-hidden"> logo carousel</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--mist" aria-labelledby="faq-title">
+    <div class="wrap faq__grid">
+      <div>
+        <h2 id="faq-title">Common questions</h2>
+        <p>Can’t find your answer? Call us on <a href={tel(site.phones.primary)}>{site.phones.primary}</a>.</p>
+      </div>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="section" aria-labelledby="news-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="news-title">News</h2>
+        <a class="btn btn--ghost" href="/news/">All news</a>
+      </div>
+      <ul class="news">
+        {latest.map((p) => (
+          <li>
+            <article class="post">
+              <Image src={photo(p.image!)} {...focus(p.image)} alt="" widths={[480, 720]} sizes="(max-width: 48rem) 90vw, 560px" />
+              <p class="post__date"><time datetime={p.date}>{fmtDate(p.date)}</time></p>
+              <h3><a href={`/news/${p.slug}/`}>{p.title}</a></h3>
+              <p>{p.excerpt}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact band -->
+  <CallBand />
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding-block: clamp(2.5rem, 6vw, 4.5rem) 0; background: linear-gradient(var(--mist) 0 calc(100% - 3.5rem), var(--white) 0); }
+  .hero__grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  /* Tagline: real text above the headline, not part of the logo. */
+  .hero h1 { max-width: 12ch; margin-bottom: 0.35em; }
+  .hero .lead { max-width: 34ch; margin-bottom: 2rem; }
+  .hero__ask { font-family: var(--font-body); font-size: var(--step-0); color: var(--ink); margin-bottom: 0.75rem; }
+
+  .doors { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; max-width: 36rem; }
+  .door {
+    display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1.5rem; align-items: center;
+    padding: 1rem 1.25rem; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-s);
+    color: var(--ink); text-decoration: none;
+  }
+  .door:hover { border-color: var(--navy); color: var(--ink); }
+  .door:hover .door__action { background: var(--leaf); }
+  .door__title { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; color: var(--navy); }
+  .door__text { grid-column: 1; color: var(--muted); font-size: 1rem; }
+  .door__action {
+    grid-row: 1 / span 2; grid-column: 2;
+    padding: 0.5rem 0.9rem; border-radius: 999px; background: var(--mist);
+    font-weight: 600; font-size: 0.95rem; color: var(--navy); white-space: nowrap;
+  }
+
+  .hero__media { margin: 0; position: relative; }
+  .hero__media img { width: 100%; border-radius: var(--radius-l); aspect-ratio: 526 / 560; object-fit: cover; }
+  .hero__media figcaption { margin-top: 0.6rem; font-size: var(--step--1); color: var(--muted); }
+
+  .stats {
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--navy); color: var(--white); border-radius: var(--radius-l); overflow: hidden;
+  }
+  .stats__item { display: flex; flex-direction: column-reverse; padding: 1.4rem 1.75rem; }
+  .stats__item + .stats__item { border-left: 1px solid rgb(255 255 255 / 0.18); }
+  .stats dt { color: #cfd4ee; }
+  .stats dd { margin: 0; font-family: var(--font-display); font-size: var(--step-3); font-weight: 800; line-height: 1.1; color: var(--leaf); }
+
+  /* About */
+  .about__grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .about__photo img { border-radius: var(--radius-l); width: 100%; max-width: 26rem; }
+  .about p { font-size: var(--step-1); line-height: 1.5; }
+  .about .about__sig { font-size: var(--step-0); color: var(--muted); margin-block: 1.5rem; }
+  .about__sig strong { color: var(--navy); }
+
+  /* Shared section head */
+  .section-head { margin-bottom: 2.5rem; }
+  .section-head--split { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+  .section-head--split h2 { margin: 0; }
+
+  /* Plans */
+  .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .plans__fit { margin: 1.75rem 0 0; font-weight: 500; }
+  .plans__fit a { font-weight: 700; }
+  .plan { background: var(--white); border-radius: var(--radius-l); overflow: hidden; display: flex; flex-direction: column; }
+  .plan img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+  .plan :global(.plan__ph) { border-radius: 0; border-width: 0 0 2px; }
+  .plan__body { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; }
+  .plan__body p { color: var(--muted); flex: 1; }
+  .plan__body a { font-weight: 600; }
+
+
+  /* Why */
+  .why { background: var(--navy); color: #dfe3f5; }
+  .why h2, .why h3 { color: var(--white); }
+  .why__grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 6vw, 5rem); }
+  .why__intro p { font-size: var(--step-1); line-height: 1.5; }
+  .reasons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; }
+  .reasons li { display: grid; grid-template-columns: 28px 1fr; gap: 1rem; }
+  .reasons p { margin: 0; }
+
+  /* Services */
+  .services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; }
+  .service { display: grid; grid-template-columns: 7rem 1fr; gap: 1.25rem; align-items: center; padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  .service img { width: 7rem; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); }
+  .service h3 { margin-bottom: 0.2rem; }
+  .service p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+  /* Quotes */
+  .quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .quote { margin: 0; padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--white); border-radius: var(--radius-l); border-top: 6px solid var(--leaf); }
+  .quote blockquote { margin: 0 0 1.5rem; }
+  .quote blockquote p { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; line-height: 1.3; color: var(--navy); }
+  .quote figcaption { display: flex; align-items: center; gap: 0.85rem; font-weight: 600; }
+  .quote figcaption img, .quote__initial { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }
+  .quote__initial { display: grid; place-items: center; background: var(--navy); color: var(--leaf); font-family: var(--font-display); font-size: 1.5rem; }
+
+  /* Partners */
+  .partners-section { padding-block: clamp(2.5rem, 6vw, 4rem); }
+  .partners-title { font-size: var(--step-1); font-family: var(--font-body); color: var(--muted); font-weight: 600; margin-bottom: 1.5rem; }
+  /* Logo carousel: one row, moves slowly left → right in a seamless loop (the list is repeated once).
+     Pauses on hover, on keyboard focus and with the Pause button; reduced motion shows a still, swipeable row. */
+  .marquee { position: relative; overflow: hidden; padding-block: 0.25rem;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
+  .marquee__track { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; width: max-content;
+    animation: marquee var(--duration, 60s) linear infinite; }
+  .marquee__track li { flex: none; width: 11rem; display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; overflow: hidden; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--white); }
+  .marquee__track img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .marquee__track a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: var(--radius-s); }
+  .marquee__track li:has(a:hover) { border-color: var(--navy); }
+  .marquee__track a:focus-visible { outline: none; }
+  .marquee__track li:has(a:focus-visible) { outline: 3px solid var(--navy); outline-offset: -3px; }
+  .marquee:hover .marquee__track, .marquee:focus-within .marquee__track, .marquee.is-paused .marquee__track { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translateX(calc(-50% - 0.5rem)); } to { transform: translateX(0); } }
+  .marquee__toggle { position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 1; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); background: rgb(255 255 255 / 0.95); color: var(--navy); font: 600 0.85rem/1.2 var(--font-body); cursor: pointer; opacity: 0; transition: opacity 0.2s ease; }
+  .marquee:hover .marquee__toggle, .marquee__toggle:focus-visible, .marquee.is-paused .marquee__toggle { opacity: 1; }
+  .marquee__play, .marquee.is-paused .marquee__pause { display: none; }
+  .marquee.is-paused .marquee__play { display: inline; }
+  @media (hover: none) { .marquee__toggle { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .marquee__track { animation: none; }
+    .marquee__track li[aria-hidden] { display: none; }
+    .marquee__toggle { display: none; }
+  }
+
+  /* FAQ */
+  .faq__grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 6vw, 5rem); }
+  .faq details { background: var(--white); border-radius: var(--radius-s); margin-bottom: 0.75rem; }
+  .faq summary {
+    cursor: pointer; list-style: none; padding: 1.1rem 3.25rem 1.1rem 1.25rem; position: relative;
+    font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); color: var(--navy); line-height: 1.3;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '+'; position: absolute; right: 1.25rem; top: 50%; translate: 0 -50%;
+    font-family: var(--font-body); font-size: 1.75rem; font-weight: 400; color: var(--leaf-deep);
+  }
+  .faq details[open] summary::after { content: '−'; }
+  .faq details p { padding: 0 1.25rem 1.25rem; margin: 0; color: var(--muted); }
+
+  /* News */
+  .news { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .post img { border-radius: var(--radius-l); aspect-ratio: 16 / 9; object-fit: cover; width: 100%; margin-bottom: 1rem; }
+  .post__date { color: var(--muted); font-size: var(--step--1); margin-bottom: 0.35rem; }
+  .post h3 a { color: var(--navy); text-decoration: none; }
+  .post h3 a:hover { text-decoration: underline; }
+  .post p { color: var(--muted); }
+
+  /* Responsive */
+  @media (max-width: 64rem) {
+  }
+  @media (max-width: 56rem) {
+    .hero__grid, .about__grid, .why__grid, .faq__grid { grid-template-columns: 1fr; }
+    .hero__media { max-width: 30rem; }
+    .hero h1 { max-width: none; }
+    .plans { grid-template-columns: 1fr; }
+    .services, .quotes, .news { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .stats { grid-template-columns: 1fr; }
+    .stats__item + .stats__item { border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.18); }
+    .reasons { grid-template-columns: 1fr; }
+    .marquee__track li { width: 8.5rem; }
+    .door { grid-template-columns: 1fr; }
+    .door__action { grid-row: auto; grid-column: 1; justify-self: start; margin-top: 0.6rem; }
+    .service { grid-template-columns: 5rem 1fr; }
+    .service img { width: 5rem; }
+  }
+</style>
+
+<script>
+  // Logo carousel pause button (WCAG: moving content needs a way to stop it).
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((m) => {
+    const btn = m.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+    btn?.addEventListener('click', () => {
+      const paused = m.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+    });
+  });
+</script>

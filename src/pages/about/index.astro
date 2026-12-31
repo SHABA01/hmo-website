@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CallBand from '../../components/CallBand.astro';
+import { about } from '../../data/about';
+import { site } from '../../data/site';
+import { management, board } from '../../data/people';
+import { person } from '../../lib/images';
+
+const w = about.welcome;
+const chair = board.find((b) => b.role === 'Chairman');
+// Sample figures.
+const facts: { value: string; label: string; text?: boolean }[] = [
+  { value: `${about.accreditation.category} ${about.accreditation.number}`, label: `Accredited by the ${about.accreditation.body}` },
+  { value: '500+', label: 'healthcare providers in 36 states and the Federal Capital Territory (FCT), Abuja' },
+  { value: 'Head office and 3 other offices across Nigeria', label: '', text: true },
+  { value: '24/7', label: 'call centre, including emergencies' },
+];---
+<Base title="About us" description="Sunbird Health is a fictional Nigerian HMO, providing health cover for organisations, their staff and TISHIP students.">
+  <PageHeader title="About Sunbird Health" intro="Your trusted partner in managed care." hero="students" heroAlt="Sample illustration of a group of students" />
+
+  <section class="section" aria-labelledby="who-title">
+    <div class="wrap">
+      <h2 id="who-title" class="visually-hidden">Who we are</h2>
+      <p class="intro">{about.intro}</p>
+      <dl class="facts">
+        {facts.map((f) => (
+          <div>
+            <dt class:list={{ 'facts__text': f.text }}>{f.value}</dt>
+            {f.label && <dd>{f.label}</dd>}
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--mist" aria-labelledby="welcome-title">
+    <div class="wrap welcome">
+      <figure class="welcome__portrait">
+        <Image src={person('person-1')} alt={`${w.name}, ${w.role}`} widths={[320, 480, 640]} sizes="(max-width: 56rem) 16rem, 22rem" />
+      </figure>
+      <div class="welcome__letter">
+        <h2 id="welcome-title">{w.title}</h2>
+        {w.paragraphs.map((p) => <p>{p}</p>)}
+        <p>{w.commitmentsIntro}</p>
+        <ul class="commitments">{w.commitments.map((c) => <li>{c}</li>)}</ul>
+        {w.closing.map((p) => <p>{p}</p>)}
+        <p class="welcome__sign"><strong>{w.name}</strong><br />{w.role}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section purpose" aria-labelledby="purpose-title">
+    <div class="wrap">
+      <h2 id="purpose-title" class="visually-hidden">Mission, vision and values</h2>
+      <div class="purpose__grid">
+        <div>
+          <h3>Our mission</h3>
+          <p class="purpose__statement">{about.mission}</p>
+        </div>
+        <div>
+          <h3>Our vision</h3>
+          <p class="purpose__statement">{about.vision}</p>
+        </div>
+      </div>
+      <div class="purpose__values">
+        <h3>What we value</h3>
+        <ul>{about.values.map((v) => <li>{v}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  {about.story ? (
+    <section class="section" aria-labelledby="story-title">
+      <div class="wrap prose">
+        <h2 id="story-title">Our story</h2>
+        <p class="story__intro">{about.story.intro}</p>
+        <ol class="story__list">
+          {about.story.milestones.map((m) => (
+            <li><span class="story__year">{m.year}</span><span>{m.text}</span></li>
+          ))}
+        </ol>
+        <p>{about.story.closing}</p>
+      </div>
+    </section>
+  ) : (
+    <section class="section story-pending" aria-labelledby="story-title">
+      <div class="wrap">
+        <div class="pending">
+          <h2 id="story-title">Our story</h2>
+          <p><strong>To be added:</strong> when Sunbird Health was founded and the milestones since.</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--mist" aria-labelledby="leaders-title">
+    <div class="wrap">
+      <h2 id="leaders-title">Our leadership</h2>
+      <ul class="leaders">
+        <li>
+          <a href="/about/board/" class="leader">
+            {chair && <Image src={person(chair.image)} alt="" widths={[200, 320]} sizes="7rem" />}
+            <span class="leader__text">
+              <span class="leader__title">Board of Directors</span>
+              <span>{board.length} directors{chair ? `, chaired by ${chair.name}` : ''}</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="/about/team/" class="leader">
+            <Image src={person('person-1')} alt="" widths={[200, 320]} sizes="7rem" />
+            <span class="leader__text">
+              <span class="leader__title">Management team</span>
+              <span>{management.length} members, led by {w.name}</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="/about/staff/" class="leader">
+            <Image src={person('person-7')} alt="" widths={[200, 320]} sizes="7rem" />
+            <span class="leader__text">
+              <span class="leader__title">Our staff</span>
+              <span>Our people, department by department, in Abuja and across the regions</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+      <p class="more"><a href="/careers/">Work with us</a> · <a href="/contact/#offices">Find our offices</a> · <a href="/news/">Latest news</a></p>
+    </div>
+  </section>
+
+  <CallBand title="Talk to us" text={`Our call centre is open ${site.callCentreHours}.`} />
+</Base>
+
+<style>
+  .intro { font-size: var(--step-2); line-height: 1.45; color: var(--navy); max-width: 46ch; font-weight: 400; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin: clamp(2rem, 5vw, 3rem) 0 0; }
+  .facts > div { border-top: 3px solid var(--leaf); padding-top: 1rem; }
+  .facts dt { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1.1; color: var(--navy); }
+  .facts dt.facts__text { font-size: var(--step-1); font-weight: 700; line-height: 1.3; }
+  .facts dd { margin: 0.4rem 0 0; color: var(--muted); font-size: 1rem; }
+
+  .welcome { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .welcome__portrait { margin: 0; position: sticky; top: 7rem; }
+  .welcome__portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: var(--radius-l); background: var(--white); }
+  .welcome__portrait strong { color: var(--navy); }
+  .welcome__letter { max-width: 66ch; }
+  .welcome__letter p { font-size: var(--step-0); }
+  .commitments { margin: 0 0 1.25rem; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+  .commitments li { position: relative; padding-left: 1.75rem; }
+  .commitments li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--leaf); }
+  .welcome__sign { margin-top: 1.5rem; color: var(--muted); }
+  .welcome__sign strong { color: var(--navy); font-size: var(--step-1); }
+
+  .purpose { background: var(--navy); color: #d5d9ef; }
+  .purpose h3 { color: var(--leaf); font-family: var(--font-body); font-size: var(--step-0); font-weight: 600; margin-bottom: 0.75rem; }
+  .purpose__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); }
+  .purpose__statement { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; line-height: 1.35; color: var(--white); margin: 0; }
+  .purpose__values { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 2rem; border-top: 1px solid #3a3e94; }
+  .purpose__values ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .purpose__values li { padding: 0.6rem 1.2rem; border-radius: 999px; border: 2px solid #3a3e94; color: var(--white); font-weight: 600; }
+
+  .story__intro { font-size: var(--step-1); line-height: 1.5; color: var(--navy); }
+  .story__list { list-style: none; margin: 1.75rem 0; padding: 0; display: grid; gap: 0; border-left: 3px solid var(--leaf); }
+  .story__list li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: 0.75rem 0 0.75rem 1.25rem; }
+  .story__year { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); color: var(--navy); line-height: 1.3; }
+  @media (max-width: 30rem) { .story__list li { grid-template-columns: 1fr; gap: 0.15rem; } }
+  .story-pending .pending { padding: 1.5rem 1.75rem; border: 2px dashed var(--line); border-radius: var(--radius-l); color: var(--muted); }
+  .story-pending h2 { font-size: var(--step-2); }
+  .story-pending p { margin: 0; }
+
+  .leaders { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .leader { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem; background: var(--white); border-radius: var(--radius-l); text-decoration: none; color: var(--ink); border: 2px solid transparent; height: 100%; }
+  .leader:hover { border-color: var(--navy); color: var(--ink); }
+  .leader img { width: 7rem; height: 7rem; object-fit: cover; object-position: top; border-radius: 50%; flex: none; background: var(--mist); }
+  .leader__text { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted); }
+  .leader__title { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); color: var(--navy); }
+  .more { margin: 1.75rem 0 0; font-weight: 600; }
+
+  @media (max-width: 64rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .leaders { grid-template-columns: 1fr; } }
+  @media (max-width: 56rem) {
+    .welcome, .purpose__grid, .leaders { grid-template-columns: 1fr; }
+    .welcome__portrait { position: static; max-width: 16rem; }
+  }
+  @media (max-width: 30rem) { .facts { grid-template-columns: 1fr; } .leader img { width: 5rem; height: 5rem; } }
+</style>

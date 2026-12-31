@@ -1,0 +1,26 @@
+<svg viewBox="0 0 520 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20 120h120l22-46 30 92 26-60 16 14h266" fill="none" stroke="#6bd43f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="260" cy="430" rx="230" ry="16" fill="#171963"/>
+<rect x="30" y="250" width="130" height="180" rx="10" fill="#eef1f8"/>
+<circle cx="95" cy="250" r="26" fill="#ffffff"/>
+<rect x="89" y="234" width="12" height="32" rx="3" fill="#6bd43f"/>
+<rect x="79" y="244" width="32" height="12" rx="3" fill="#6bd43f"/>
+<g fill="#c9cdee"><rect x="50" y="296" width="36" height="30" rx="5"/><rect x="104" y="296" width="36" height="30" rx="5"/><rect x="50" y="344" width="36" height="30" rx="5"/><rect x="104" y="344" width="36" height="30" rx="5"/></g>
+<rect x="78" y="390" width="34" height="40" rx="5" fill="#171963"/>
+<path d="M440 220c32 0 56 11 56 11v64c0 48-32 77-56 88-24-11-56-40-56-88v-64s24-11 56-11z" fill="#ffffff"/>
+<path d="M414 270l20 58 38-84" fill="none" stroke="#171963" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170 300h34" fill="none" stroke="#c9cdee" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+<path d="M346 300h26" fill="none" stroke="#c9cdee" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+<g transform="rotate(-5 276 310)">
+<rect x="210" y="226" width="134" height="170" rx="12" fill="#ffffff"/>
+<rect x="228" y="248" width="70" height="11" rx="5.5" fill="#171963"/>
+<rect x="228" y="272" width="96" height="8" rx="4" fill="#d6dbea"/>
+<rect x="228" y="288" width="84" height="8" rx="4" fill="#d6dbea"/>
+<rect x="228" y="304" width="96" height="8" rx="4" fill="#d6dbea"/>
+<rect x="228" y="320" width="60" height="8" rx="4" fill="#d6dbea"/>
+</g>
+<g transform="rotate(-16 300 360)">
+<rect x="246" y="336" width="112" height="46" rx="10" fill="none" stroke="#2c7a17" stroke-width="5"/>
+<text x="302" y="368" text-anchor="middle" font-family="Lexend Variable, Lexend, sans-serif" font-size="22" font-weight="800" fill="#2c7a17">PAID</text>
+</g>
+</svg>

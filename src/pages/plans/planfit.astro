@@ -1,0 +1,200 @@
+---
+// PlanFit: choose the cover your people need in each area; see the
+// lowest standard plan that meets every choice, with its published premium; send the choices to Underwriting
+// for a tailored quote. No treatment prices are shown. Data: src/data/planfit.ts (from the benefit package).
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CallBand from '../../components/CallBand.astro';
+import { site } from '../../data/site';
+import { areas, options, plans, bandsNote } from '../../data/planfit';
+import { naira } from '../../data/plans';
+
+const groups = [...new Set(areas.map((a) => a.group))];
+const data = { areas: areas.map((a) => ({ id: a.id, name: a.name, options: options(a) })), plans };
+---
+<Base title="PlanFit: find the plan that fits" description="Choose the cover your people need, such as hospital days, surgery and dental limits, and see which Sunbird Health plan matches. Then ask our Underwriting team for a tailored quote.">
+  <PageHeader
+    title="PlanFit"
+    intro="Choose the cover your people need in each area. We’ll show the plan that matches, and our Underwriting team can tailor a package and premium for your organisation."
+    crumbs={[{ label: 'Health plans', href: '/plans/' }]}
+  />
+
+  <section class="section pf-section" aria-label="PlanFit">
+    <div class="wrap pf">
+      <form class="pf__form" data-form>
+        <fieldset class="pf__who">
+          <legend class="pf__h">1. Who is the cover for?</legend>
+          <div class="pf__seg" role="radiogroup" aria-label="Type of cover">
+            <label><input type="radio" name="cover" value="individual" checked /> <span>Individuals</span></label>
+            <label><input type="radio" name="cover" value="family" /> <span>Families</span></label>
+          </div>
+          <label class="pf__count">
+            <span>Number of principals</span>
+            <input type="number" name="principals" min="1" max="100000" inputmode="numeric" placeholder="e.g. 25" />
+          </label>
+        </fieldset>
+
+        <h2 class="pf__h">2. Choose the cover you need</h2>
+        <p class="pf__hint">Leave an area on “Not needed” if it doesn’t matter to you. The levels come from our six plans.</p>
+        {groups.map((g) => (
+          <fieldset class="pf__group">
+            <legend>{g}</legend>
+            {areas.filter((a) => a.group === g).map((a) => (
+              <label class="pf__row">
+                <span class="pf__name">{a.name}</span>
+                <select name={a.id} data-area={a.id}>
+                  <option value="">{a.id === 'bands' ? 'Any' : 'Not needed'}</option>
+                  {options(a).map((o, k) => <option value={k}>{o.label}</option>)}
+                </select>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <p class="pf__hint">{bandsNote}</p>
+        <button type="reset" class="pf__reset">Clear my choices</button>
+      </form>
+
+      <div class="pf__result" id="pf-result" aria-live="polite">
+        <h2 class="pf__h">3. Your matching plan</h2>
+        <div class="pf__card" data-card>
+          <p class="pf__k">Choose the cover you need to see your matching plan.</p>
+        </div>
+        <ul class="pf__why" data-why></ul>
+        <a class="btn btn--leaf pf__send" href="/get-cover/" data-send>Send to our Underwriting team</a>
+        <p class="pf__small">Premiums are per year, from our corporate benefit package. Discounts are possible depending on the number of enrollees, and our pricing is flexible. The final cover and premium are set in your organisation’s agreement.</p>
+        <p class="pf__small">Questions? Call <a href={`tel:${site.phones.primary.replace(/\s/g, '')}`}>{site.phones.primary}</a> or <a href="/plans/#compare">compare all six plans</a>.</p>
+      </div>
+    </div>
+    <noscript><div class="wrap"><p class="pf__small">PlanFit needs JavaScript to match your choices to a plan. You can still <a href="/plans/#compare">compare our six plans</a> or <a href="/get-cover/">send us a request</a>.</p></div></noscript>
+  </section>
+
+  <div class="pf-dock" data-dock hidden>
+    <span>Matching plan <strong data-dock-plan>Standard Lite</strong></span>
+    <a href="#pf-result" class="pf-dock__go">See it</a>
+  </div>
+
+  <CallBand title="Prefer to talk it through?" text={`Our team can help you choose. Call centre, email and WhatsApp are open ${site.callCentreHours}.`} link={{ label: 'Get cover for your organisation', href: '/get-cover/' }} />
+</Base>
+
+<script is:inline type="application/json" id="pf-data" set:html={JSON.stringify(data)} />
+<script>
+  type D = {
+    areas: { id: string; name: string; options: { label: string; from: number }[] }[];
+    plans: { name: string; individual: number; family: number; minPrincipals: number; bands: string }[];
+  };
+  const d: D = JSON.parse(document.getElementById('pf-data')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const card = document.querySelector<HTMLElement>('[data-card]')!;
+  const why = document.querySelector<HTMLElement>('[data-why]')!;
+  const send = document.querySelector<HTMLAnchorElement>('[data-send]')!;
+  const naira = (n: number) => '₦' + n.toLocaleString('en-NG');
+
+  function draw() {
+    const f = new FormData(form);
+    const family = f.get('cover') === 'family';
+    const principals = Number(f.get('principals')) || 0;
+    const picks = d.areas
+      .map((a) => ({ a, k: f.get(a.id) as string }))
+      .filter((p) => p.k !== '' && p.k !== null)
+      .map((p) => ({ name: p.a.name, level: p.a.options[+p.k].label, from: p.a.options[+p.k].from }));
+    const need = picks.reduce((m, p) => Math.max(m, p.from), 0);
+    const plan = d.plans[need];
+    const price = family ? plan.family : plan.individual;
+    card.innerHTML = `
+      <p class="pf__k">${picks.length ? 'The plan that meets all your choices' : 'Our entry plan'}</p>
+      <p class="pf__big">${plan.name}</p>
+      <p class="pf__price">${naira(price)} <span>per ${family ? 'family' : 'person'} a year</span></p>
+      ${principals ? `<p class="pf__price">≈ ${naira(price * principals)} <span>a year for ${principals.toLocaleString('en-NG')} ${family ? 'families' : 'principals'}, before any discount</span></p>` : ''}
+      <p class="pf__k">Provider bands ${plan.bands}. Needs at least ${plan.minPrincipals} principals.</p>
+      ${principals && principals < plan.minPrincipals ? `<p class="pf__warn">${plan.name} needs at least ${plan.minPrincipals} principals. Talk to us: we may still be able to tailor cover for your group.</p>` : ''}`;
+    // The choices that decide the plan (the ones that need this plan, not a lower one).
+    const drivers = picks.filter((p) => p.from === need && need > 0);
+    why.innerHTML = drivers.length
+      ? `<li class="pf__whyh">Needs ${plan.name} because of:</li>` + drivers.map((p) => `<li>${p.name}: ${p.level}</li>`).join('')
+      : '';
+    // Hand the choices to the Get cover form (it ticks the plan and puts the choices in the message box).
+    const summary = [
+      `PlanFit request: ${family ? 'family' : 'individual'} cover${principals ? `, ${principals} principals` : ''}.`,
+      `Matching plan: ${plan.name}.`,
+      ...(picks.length ? ['Cover needed:', ...picks.map((p) => `- ${p.name}: ${p.level}`)] : []),
+    ].join('\n');
+    send.href = `/get-cover/?plan=${encodeURIComponent(plan.name)}&needs=${encodeURIComponent(summary)}`;
+    send.textContent = 'Send my choices to Underwriting';
+    dockPlan.textContent = plan.name;
+  }
+  const dock = document.querySelector<HTMLElement>('[data-dock]')!;
+  const dockPlan = document.querySelector<HTMLElement>('[data-dock-plan]')!;
+  dock.hidden = false;
+  if ('IntersectionObserver' in window) {
+    // Phones: shown while the choices are on screen and the result is not.
+    const seen = { form: false, result: false };
+    const update = () => dock.classList.toggle('is-away', !seen.form || seen.result);
+    const watch = (el: Element, key: 'form' | 'result') =>
+      new IntersectionObserver((es) => es.forEach((e) => { seen[key] = e.isIntersecting; update(); }), { threshold: 0 }).observe(el);
+    watch(form, 'form');
+    watch(document.getElementById('pf-result')!, 'result');
+  }
+  form.addEventListener('input', draw);
+  form.addEventListener('change', draw);
+  form.addEventListener('reset', () => setTimeout(draw));
+  draw();
+</script>
+
+<style>
+  .pf-section { padding-top: clamp(2rem, 5vw, 3rem); }
+  .pf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .pf__h { font-family: var(--font-display); font-weight: 700; color: var(--navy); font-size: var(--step-1); margin: 0 0 0.75rem; padding: 0; }
+  .pf__form > .pf__h { margin-top: 2rem; }
+  .pf__hint { margin: 0 0 1rem; color: var(--muted); font-size: 0.95rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .pf__who { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }
+  .pf__who legend { float: left; width: 100%; }
+  .pf__seg { display: inline-flex; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; }
+  .pf__seg label { position: relative; cursor: pointer; }
+  .pf__seg input { position: absolute; opacity: 0; }
+  .pf__seg span { display: block; padding: 0.6rem 1.1rem; font-weight: 600; color: var(--navy); }
+  .pf__seg input:checked + span { background: var(--navy); color: var(--white); }
+  .pf__seg input:focus-visible + span { outline: 3px solid var(--leaf-deep); outline-offset: -3px; }
+  .pf__count { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.95rem; }
+  .pf__count input { width: 9rem; border: 2px solid var(--line); border-radius: var(--radius-s); min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+  .pf__group { margin-top: 1.25rem; }
+  .pf__group legend { font-weight: 600; color: var(--muted); margin-bottom: 0.25rem; }
+  .pf__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 0.4rem 1rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+  .pf__name { font-size: 1rem; }
+  .pf__row select { width: 100%; min-height: 2.75rem; border: 2px solid var(--line); border-radius: var(--radius-s); padding: 0.4rem 0.6rem; font: inherit; font-size: 0.95rem; background: var(--white); color: var(--ink); }
+  .pf__row select:focus-visible { border-color: var(--navy); outline: 2px solid var(--navy); }
+  .pf__reset { margin-top: 1rem; background: none; border: 0; padding: 0.4rem 0; font: inherit; font-weight: 600; color: var(--navy-700); text-decoration: underline; cursor: pointer; }
+
+  .pf__result { position: sticky; top: 6rem; }
+  .pf__card { background: var(--navy); color: var(--white); border-radius: var(--radius-l); padding: 1.25rem 1.5rem; }
+  .pf__card :global(p) { margin: 0; }
+  .pf__card :global(.pf__k) { color: #d5d9ef; font-size: 0.95rem; }
+  .pf__card :global(.pf__big) { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1.1; margin: 0.2rem 0 0.4rem; }
+  .pf__card :global(.pf__price) { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); margin-bottom: 0.35rem; }
+  .pf__card :global(.pf__price span) { font-family: var(--font-body); font-weight: 400; font-size: 0.9rem; color: #d5d9ef; }
+  .pf__card :global(.pf__warn) { margin-top: 0.6rem; padding: 0.6rem 0.75rem; background: #fff3cd; color: #5c4400; border-radius: var(--radius-s); font-size: 0.9rem; }
+  .pf__why { list-style: none; margin: 0.9rem 0 0; padding: 0; font-size: 0.95rem; display: grid; gap: 0.25rem; }
+  .pf__why :global(.pf__whyh) { font-weight: 600; color: var(--navy); }
+  .pf__send { margin-top: 1rem; width: 100%; justify-content: center; text-align: center; white-space: normal; }
+  .pf__small { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+  @media (max-width: 56rem) {
+    .pf { grid-template-columns: minmax(0, 1fr); }
+    .pf__result { position: static; }
+  }
+  .pf-dock { display: none; }
+  @media (max-width: 56rem) {
+    .pf-dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem var(--gutter) calc(0.7rem + env(safe-area-inset-bottom)); background: var(--navy); color: #d5d9ef; font-size: 0.95rem;
+      transition: transform 0.25s ease;
+    }
+    .pf-dock[hidden] { display: none; }
+    .pf-dock.is-away { transform: translateY(110%); }
+    .pf-dock strong { color: var(--white); font-family: var(--font-display); margin-left: 0.25rem; }
+    .pf-dock__go { margin-left: auto; flex: none; background: var(--leaf); color: var(--navy); font-weight: 700; padding: 0.45rem 0.9rem; border-radius: 999px; text-decoration: none; }
+  }
+  @media (max-width: 34rem) {
+    .pf__row { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+// Green "call us" band that closes a page.
+import { site } from '../data/site';
+
+interface Props { title?: string; text?: string; link?: { label: string; href: string } }
+const {
+  title = 'Need help choosing a plan?',
+  text = 'Our call centre is open 24 hours a day, 7 days a week.',
+  link = { label: 'Find an office', href: '/contact/' },
+} = Astro.props;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+---
+<section class="callband" aria-labelledby="call-title">
+  <div class="wrap callband__inner">
+    <div>
+      <h2 id="call-title">{title}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="callband__actions">
+      <a class="btn btn--leaf" href={tel(site.phones.primary)}>Call {site.phones.primary}</a>
+      <a class="btn callband__ghost" href={link.href}>{link.label}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .callband { background: var(--leaf); padding-block: clamp(2.5rem, 5vw, 3.5rem); }
+  .callband__inner { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
+  .callband h2 { margin-bottom: 0.25rem; }
+  .callband p { margin: 0; color: var(--navy); font-size: var(--step-1); }
+  .callband__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .callband .btn--leaf { background: var(--navy); color: var(--white); }
+  .callband .btn--leaf:hover { background: var(--navy-700); color: var(--white); }
+  .callband__ghost { border-color: var(--navy); color: var(--navy); }
+  .callband__ghost:hover { background: var(--white); color: var(--navy); }
+</style>

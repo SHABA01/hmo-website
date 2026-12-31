@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import Zoom from '../../components/Zoom.astro';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { render } from 'astro:content';
+import { getPosts, type Post } from '../../lib/news';
+import { photo } from '../../lib/images';
+import { focus } from '../../lib/focus';
+import { site, tel } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { slug: p.slug }, props: { post: p, posts } }));
+}
+const { post, posts } = Astro.props as { post: Post; posts: Post[] };
+const { Content } = await render(post.entry);
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const isWho = post.category === 'Global health';
+
+const gallery = post.gallery ?? [];
+
+// More news: same category first, newest first, then the rest.
+const byDate = (a: Post, b: Post) => b.date.localeCompare(a.date);
+const more = [
+  ...posts.filter((p) => p.slug !== post.slug && p.category === post.category).sort(byDate),
+  ...posts.filter((p) => p.slug !== post.slug && p.category !== post.category).sort(byDate),
+].slice(0, 3);
+---
+<Base title={post.title} description={post.excerpt}>
+  <PageHeader title={post.title} crumbs={[{ label: 'News', href: '/news/' }]} hero={post.hero} heroAlt={post.heroAlt}>
+    <p class="post-meta">
+      <span class:list={['post-meta__tag', { 'post-meta__tag--who': isWho }]}>{isWho ? 'Global health · WHO' : 'Company news'}</span>
+      <time datetime={post.date}>{fmtDate(post.date)}</time>
+      {gallery.length > 0 && <a href="#photos">{gallery.length} photos</a>}
+    </p>
+  </PageHeader>
+
+  <article class="section post">
+    <div class="wrap prose">
+      {!post.hero && post.image && (
+        <Image src={photo(post.image)} {...focus(post.image)} alt="" widths={[600, 900, 1360]} sizes="(max-width: 48rem) 90vw, 680px" class="post__lead-img" />
+      )}
+      <div class="post__body"><Content /></div>
+
+      {post.source && (
+        <aside class="source" aria-label="Source">
+          <p class="source__label">Source</p>
+          <p class="source__title">World Health Organization: {post.source.label}</p>
+          <p class="source__note">This is our own summary. The original release has the full details.</p>
+          <a class="btn btn--ghost" href={post.source.url} rel="noopener" target="_blank">Read the original release<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </aside>
+      )}
+    </div>
+
+    {gallery.length > 0 && (
+      <div class="wrap">
+        <h2 class="gallery__title" id="photos">Photos</h2>
+        <ul class:list={['gallery', `gallery--${Math.min(gallery.length, 7)}`]}>
+          {gallery.map((g) => (
+            <li>
+              <Zoom name={g.image} alt={g.alt} group="post" widths={[400, 640, 960]} sizes="(max-width: 40rem) 46vw, (max-width: 64rem) 45vw, 30vw" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {post.category === 'Company news' && (
+      <div class="wrap">
+        <p class="post__contact">Questions about your cover? Call us on <a href={tel(site.phones.primary)}>{site.phones.primary}</a>, {site.callCentreHours}.</p>
+      </div>
+    )}
+  </article>
+
+  <section class="section section--mist" aria-labelledby="more-title">
+    <div class="wrap">
+      <div class="more-head">
+        <h2 id="more-title">More news</h2>
+        <a class="btn btn--ghost" href="/news/">All news</a>
+      </div>
+      <ul class="more">
+        {more.map((p) => (
+          <li class:list={['more__item', { 'more__item--text': !p.image }]}>
+            {p.image && <Image src={photo(p.image)} {...focus(p.image)} alt="" widths={[320, 480]} sizes="(max-width: 56rem) 6rem, 20rem" />}
+            <div>
+              <p class="more__meta">{!p.image && <span class="more__badge">WHO</span>}<time datetime={p.date}>{fmtDate(p.date)}</time></p>
+              <a class="more__link" href={`/news/${p.slug}/`}>{p.title}</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+
+<style>
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.25rem 0 0; font-weight: 600; color: var(--muted); }
+  .post-meta__tag { padding: 0.2rem 0.75rem; border-radius: 999px; background: var(--leaf); color: var(--navy); font-size: var(--step--1); }
+  .post-meta__tag--who { background: var(--navy); color: var(--white); }
+  .post-meta a { font-size: var(--step--1); }
+
+  .post__lead-img { border-radius: var(--radius-l); margin-bottom: 2rem; width: 100%; }
+  /* The first paragraph of every post reads as its introduction */
+  .post__body > :global(p:first-child) { font-size: var(--step-1); line-height: 1.55; color: var(--navy); font-weight: 400; }
+
+  .source { margin-top: 2.5rem; padding: clamp(1.25rem, 3vw, 1.75rem); background: var(--mist); border-radius: var(--radius-l); border-left: 6px solid var(--navy); }
+  .source p { margin: 0; }
+  .source__label { font-size: var(--step--1); font-weight: 600; color: var(--leaf-deep); }
+  .source__title { font-weight: 700; color: var(--navy); margin-top: 0.25rem !important; }
+  .source__note { color: var(--muted); font-size: 1rem; margin: 0.35rem 0 1rem !important; }
+
+  .gallery__title { font-size: var(--step-2); margin-top: clamp(2.5rem, 5vw, 3.5rem); scroll-margin-top: 7rem; }
+  .gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .gallery :global(.zoom) { height: 100%; }
+  .gallery :global(.zoom img) { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  /* First photo leads: 6 → one big 2×2 + 5 around it; 7 → full-width first photo + 6 in rows. */
+  .gallery--6 li:first-child { grid-column: span 2; grid-row: span 2; }
+  .gallery--7 li:first-child { grid-column: 1 / -1; }
+  .gallery--7 li:first-child :global(.zoom img) { aspect-ratio: 16 / 8; }
+  .gallery--2, .gallery--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery--1 { grid-template-columns: minmax(0, 40rem); }
+
+
+  .post__contact { margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
+  .post__contact a { font-weight: 600; white-space: nowrap; }
+
+  .more-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .more-head h2 { margin: 0; }
+  .more { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .more__item { position: relative; display: flex; flex-direction: column; gap: 0.9rem; }
+  .more__item img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-l); }
+  .more__item--text { background: var(--white); border-radius: var(--radius-l); padding: 1.25rem 1.5rem 1.5rem; border: 2px solid transparent; }
+  .more__item--text:hover { border-color: var(--navy); }
+  .more__meta { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.4rem; font-size: var(--step--1); font-weight: 600; color: var(--leaf-deep); }
+  .more__badge { padding: 0.15rem 0.55rem; border-radius: var(--radius-s); background: var(--navy); color: var(--white); }
+  .more__link { font-weight: 700; font-size: var(--step-1); line-height: 1.25; color: var(--navy); text-decoration: none; }
+  .more__link::after { content: ''; position: absolute; inset: 0; }
+  .more__item:hover .more__link { text-decoration: underline; }
+  .more__link:focus-visible { outline: none; }
+  .more__item:has(.more__link:focus-visible) { outline: 3px solid var(--navy); outline-offset: 4px; border-radius: var(--radius-s); }
+
+  @media (max-width: 64rem) {
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gallery--6 li:first-child { grid-row: auto; grid-column: 1 / -1; }
+  }
+  @media (max-width: 56rem) {
+    .more { grid-template-columns: 1fr; gap: 1rem; }
+    .more__item { flex-direction: row; align-items: center; }
+    .more__item img { width: 6rem; flex: none; aspect-ratio: 1; border-radius: var(--radius-s); }
+    .more__link { font-size: var(--step-0); }
+  }
+  @media (max-width: 40rem) {
+    .gallery { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+          }
+</style>

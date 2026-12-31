@@ -1,0 +1,18 @@
+---
+// Stand-in for a photo we are still waiting for. Shows a calm branded panel with a short note.
+interface Props { label?: string; ratio?: string; class?: string }
+const { label = 'Team photo coming soon', ratio = '16 / 10', class: cls } = Astro.props;
+---
+<div class:list={['ph', cls]} style={`aspect-ratio: ${ratio}`} role="img" aria-label={label}>
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  <span>{label}</span>
+</div>
+
+<style>
+  .ph {
+    width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+    background: var(--mist); color: var(--navy); border: 2px dashed var(--line); border-radius: inherit;
+    font-weight: 600; font-size: 1rem; text-align: center; padding: 1rem;
+  }
+  .ph svg { color: var(--leaf-deep); }
+</style>

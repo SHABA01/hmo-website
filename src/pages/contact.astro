@@ -1,0 +1,163 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FormScript from '../components/FormScript.astro';
+import { offices, site, tel, whatsapp } from '../data/site';
+const maps = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, Nigeria`)}`;
+const branches = offices.filter((o) => o.address);
+const regions = offices.filter((o) => !o.address);
+---
+<Base title="Contact us" description="Call Sunbird Health 24 hours a day, 7 days a week, chat on WhatsApp, email us, or visit our offices in Abuja, Lagos and Kano.">
+  <PageHeader title="Contact us" intro={`Our call centre is open ${site.callCentreHours}, including for emergencies.`} />
+
+  <section class="section">
+    <div class="wrap contact">
+      <div class="callcentre">
+        <h2>Call centre</h2>
+        <p class="callcentre__hours">Open {site.callCentreHours}</p>
+        <a class="callcentre__primary" href={tel(site.phones.primary)}>{site.phones.primary}</a>
+        <ul class="callcentre__lines">
+          {site.phones.support.map((p) => <li><a href={tel(p)}>{p}</a></li>)}
+        </ul>
+        <p class="callcentre__note">Every line takes emergency calls and WhatsApp messages.</p>
+        <div class="callcentre__actions">
+          <a class="btn btn--leaf" href={tel(site.phones.primary)}>Call {site.phones.primary}</a>
+          <a class="btn callcentre__ghost" href={whatsapp(site.phones.whatsapp)} rel="noopener">Chat on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="contact__side">
+        <div>
+          <h2>Write to us</h2>
+          {site.email && <p><a class="contact__email" href={`mailto:${site.email}`}>{site.email}</a></p>}
+          <p>To make a complaint, call us, send a WhatsApp message or email us. Please include your name and policy number.</p>
+        </div>
+        {site.departments.map((d) => (
+          <div>
+            <h2>{d.name}</h2>
+            <p>{d.text}.</p>
+            <p><a class="contact__email" href={`mailto:${d.email}`}>{d.email}</a></p>
+            {d.phones.length > 0 && <p>{d.phones.map((n, i) => <>{i > 0 && ', '}<a href={tel(n)}>{n}</a></>)}</p>}
+          </div>
+        ))}
+        <div>
+          <h2>Jobs</h2>
+          <p>Send applications to <a href={`mailto:${site.careersEmail}`}>{site.careersEmail}</a>. See <a href="/careers/">current vacancies</a>.</p>
+        </div>
+        <div>
+          <h2>Visit us</h2>
+          <p>Our offices are open {site.hours[0].days}, {site.hours[0].time}, for anyone who would like to see us in person, and closed at weekends. Our phone lines, email and WhatsApp stay open {site.callCentreHours}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="form" aria-labelledby="form-title">
+    <div class="wrap enquiry">
+      <div>
+        <h2 id="form-title">Send us a message</h2>
+        <p>We reply by email or phone. For anything urgent, please call the call centre instead: it is open {site.callCentreHours}.</p>
+        <p>Want cover for your staff? Use our <a href="/get-cover/">request for cover form</a>.</p>
+      </div>
+      <div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <form class="form" method="post" action="/forms/send.php">
+          <input type="hidden" name="form" value="contact" />
+          <input type="hidden" name="started" value="0" />
+          <div class="form__trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+          <div class="form__field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
+          </div>
+          <div class="form__field">
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" />
+          </div>
+          <div class="form__field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" />
+          </div>
+          <div class="form__field">
+            <label for="policy">Policy number <span class="optional">(if you have one)</span></label>
+            <input id="policy" name="policy" type="text" maxlength="60" />
+          </div>
+          <div class="form__field form__field--full">
+            <label for="topic">What is it about?</label>
+            <select id="topic" name="topic">
+              <option>General enquiry</option>
+              <option>My cover or benefits</option>
+              <option>A complaint</option>
+              <option>Providers</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="form__field form__field--full">
+            <label for="message">Your message</label>
+            <textarea id="message" name="message" required maxlength="5000"></textarea>
+          </div>
+          <div class="form__submit">
+            <button class="btn btn--primary" type="submit">Send message</button>
+            <p>We use your details only to answer your message. See our <a href="/privacy/">privacy notice</a>.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist" aria-labelledby="offices">
+    <div class="wrap">
+      <h2 id="offices">Our offices</h2>
+      <ul class="office-list">
+        {branches.map((o) => (
+          <li>
+            <h3>{o.name}</h3>
+            <p>{o.address}</p>
+            <p>{o.phones.map((p, i) => <>{i > 0 && ', '}<a href={tel(p)}>{p}</a></>)}</p>
+            <p class="office__map"><a href={maps(o.address!)} rel="noopener" target="_blank">Get directions<span class="visually-hidden"> to {o.name} (opens Google Maps)</span></a></p>
+          </li>
+        ))}
+      </ul>
+      <h3 class="regions__title">Other regions</h3>
+      <p class="regions__intro">We don’t have an office in these regions yet, but our representatives can help.</p>
+      <ul class="office-list">
+        {regions.map((o) => (
+          <li>
+            <h3>{o.name}</h3>
+            <p>{o.phones.map((p, i) => <>{i > 0 && ', '}<a href={tel(p)}>{p}</a></>)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <FormScript />
+</Base>
+
+<style>
+  .enquiry { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 3.5rem); }
+  #form { padding-top: 0; }
+  .office__map { margin-top: 0.25rem; }
+  .office__map a { font-weight: 600; }
+  @media (max-width: 56rem) { .enquiry { grid-template-columns: 1fr; } }
+  .contact { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .callcentre { background: var(--navy); color: #d5d9ef; border-radius: var(--radius-l); padding: clamp(1.75rem, 4vw, 2.75rem); }
+  .callcentre h2 { color: var(--white); margin-bottom: 0.2rem; }
+  .callcentre__hours { color: var(--leaf); font-weight: 600; margin-bottom: 1.25rem; }
+  .callcentre__primary { display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); color: var(--white); text-decoration: none; letter-spacing: -0.01em; }
+  .callcentre__primary:hover { color: var(--leaf); }
+  .callcentre__lines { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, max-content); gap: 0.5rem 2rem; }
+  .callcentre__lines a { color: var(--white); font-weight: 600; font-size: var(--step-1); text-decoration: none; }
+  .callcentre__lines a:hover { color: var(--leaf); text-decoration: underline; }
+  .callcentre__note { margin: 1.25rem 0 0; font-size: 1rem; }
+  .callcentre__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .callcentre__ghost { border-color: var(--white); color: var(--white); }
+  .callcentre__ghost:hover { background: var(--white); color: var(--navy); }
+  .contact__side { display: grid; gap: 2rem; }
+  .contact__side h2 { font-size: var(--step-2); margin-bottom: 0.4rem; }
+  .contact__side p { margin-bottom: 0.5rem; }
+  .contact__email { font-weight: 600; font-size: var(--step-1); overflow-wrap: anywhere; }
+  .regions__title { margin-top: 2.5rem; }
+  .regions__intro { color: var(--muted); }
+  @media (max-width: 56rem) { .contact { grid-template-columns: 1fr; } }
+  @media (max-width: 26rem) { .callcentre__lines { grid-template-columns: 1fr; } }
+</style>

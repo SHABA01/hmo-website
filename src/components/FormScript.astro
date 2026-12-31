@@ -1,0 +1,15 @@
+---
+// Shared behaviour for the site's forms: records when the form was opened (simple spam check)
+// and shows an error message when the form handler sends the visitor back with ?error=.
+---
+<script>
+  document.querySelectorAll<HTMLInputElement>('form [name="started"]').forEach((el) => (el.value = String(Date.now())));
+  const err = new URLSearchParams(location.search).get('error');
+  const box = document.getElementById('form-error');
+  if (err && box) {
+    box.textContent = err === '2'
+      ? 'Sorry, your message could not be sent just now. Please try again, or call or email us instead.'
+      : 'Please check that your name, email address and phone number are filled in correctly, then send again.';
+    box.hidden = false;
+  }
+</script>

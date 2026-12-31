@@ -1,0 +1,207 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CallBand from '../components/CallBand.astro';
+import Zoom from '../components/Zoom.astro';
+import { servicesIntro, stayingWell, gettingCare, behindTheScenes } from '../data/services';
+import { site, tel, whatsapp } from '../data/site';
+import directory from '../data/providers.json';
+import { photo } from '../lib/images';
+
+const states = new Set(directory.providers.map((p) => p.state));
+const hasFct = [...states].some((s) => s.startsWith('FCT'));
+const stateLabel = hasFct ? `${states.size - 1} states and the FCT` : `${states.size} states`;
+const updated = new Date(directory.updated).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const net = behindTheScenes.network;
+const claims = behindTheScenes.claims;
+---
+<Base title="Services" description="Health screenings, health education, wellness programmes, a nationwide provider network, a 24/7 call centre and fast claims processing from Sunbird Health.">
+  <PageHeader title="Our services" intro={servicesIntro} hero="health-check-1" heroAlt="A Sunbird Health health worker checks a participant’s blood pressure during our annual medical check">
+    <nav class="jump" aria-label="On this page">
+      <a href="#staying-well">Staying well</a>
+      <a href="#getting-care">Getting care</a>
+      <a href="#behind-the-scenes">Behind the scenes</a>
+    </nav>
+  </PageHeader>
+
+  <!-- 1. Staying well -->
+  <section class="section well" id="staying-well" aria-labelledby="well-title">
+    <div class="wrap well__grid">
+      <div class="well__photos">
+        <Zoom group="services" class="well__big" name={'health-check-2'} alt="A Sunbird health worker takes a reading for a staff member during a medical check" widths={[480, 720, 960]} sizes="(max-width: 56rem) 100vw, 30rem" />
+        <Zoom group="services" name={'health-talk'} alt="A Sunbird health talk in progress, with slides on screen" widths={[320, 480]} sizes="(max-width: 56rem) 50vw, 15rem" />
+        <Zoom group="services" name={'health-check-3'} alt="A blood pressure check at a TISHIP sensitisation programme" widths={[320, 480]} sizes="(max-width: 56rem) 50vw, 15rem" />
+      </div>
+      <div>
+        <h2 id="well-title">{stayingWell.title}</h2>
+        <p class="lead">{stayingWell.lead}</p>
+        <ul class="svc-list">
+          {stayingWell.services.map((s) => (
+            <li id={s.id}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href="/news/health-check-day/">See photos from our annual medical check</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Getting care -->
+  <section class="section care" id="getting-care" aria-labelledby="care-title">
+    <div class="wrap">
+      <div class="care__head">
+        <h2 id="care-title">{gettingCare.title}</h2>
+        <p class="care__stat"><strong>{directory.count}</strong> <span>healthcare providers in {stateLabel}, as of {updated}</span></p>
+      </div>
+
+      <ul class="care__list">
+        {gettingCare.services.map((s, i) => (
+          <li id={s.id}>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            {i === 0 && <a class="btn btn--leaf" href="/providers/">Find a provider</a>}
+          </li>
+        ))}
+      </ul>
+
+      <div class="callcard" id="call-centre">
+        <div class="callcard__text">
+          <h3>{gettingCare.callCentre.title}</h3>
+          <p>{gettingCare.callCentre.text}</p>
+          <p class="callcard__lines">
+            Also on {site.phones.support.map((n, i) => (
+              <>
+                <a href={tel(n)}>{n}</a>{i < site.phones.support.length - 2 ? ', ' : i === site.phones.support.length - 2 ? ' and ' : ''}
+              </>
+            ))}
+          </p>
+        </div>
+        <div class="callcard__actions">
+          <a class="callcard__number" href={tel(site.phones.primary)}>{site.phones.primary}</a>
+          <span class="callcard__hours">Open {site.callCentreHours}</span>
+          <div class="callcard__btns">
+            <a class="btn btn--primary" href={tel(site.phones.primary)}>Call {site.phones.primary}</a>
+            <a class="btn btn--ghost" href={whatsapp(site.phones.whatsapp)}>WhatsApp {site.phones.whatsapp}</a>
+          </div>
+          <a class="callcard__email" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+      </div>
+
+      <p class="care__emergency"><strong>In an emergency</strong>, go straight to the nearest hospital or health facility, even if it isn’t in our network, then call us.</p>
+    </div>
+  </section>
+
+  <!-- 3. Behind the scenes -->
+  <section class="section section--mist" id="behind-the-scenes" aria-labelledby="behind-title">
+    <div class="wrap">
+      <h2 id="behind-title">{behindTheScenes.title}</h2>
+      <p class="lead behind__lead">{behindTheScenes.lead}</p>
+
+      <div class="behind__grid">
+        <article class="panel" id={net.id} aria-labelledby="net-title">
+          <h3 id="net-title">{net.title}</h3>
+          <p>{net.text}</p>
+          <dl class="checks">
+            {net.checks.map((c) => (
+              <div>
+                <dt>{c.title}</dt>
+                <dd>{c.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+
+        <article class="panel panel--claims" id={claims.id} aria-labelledby="claims-title">
+          <h3 id="claims-title">{claims.title}</h3>
+          <p class="claims__figure">{claims.figure}<span>claims turnaround</span></p>
+          <p>{claims.text}</p>
+          <a class="claims__link" href="/providers/#treating">How providers submit claims</a>
+        </article>
+      </div>
+
+      <p class="more">Are you a provider? <a href="/providers/#join">Join our network</a></p>
+    </div>
+  </section>
+
+  <CallBand title="Want this for your staff?" text="Tell us about your organisation, or call our call centre any time." link={{ label: 'Request cover', href: '/get-cover/' }} />
+</Base>
+
+<style>
+  /* Jump links under the intro */
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .jump a { padding: 0.45rem 1rem; border-radius: 999px; border: 2px solid var(--line); background: var(--white); color: var(--navy); font-weight: 600; font-size: 1rem; text-decoration: none; }
+  .jump a:hover { border-color: var(--navy); }
+
+  .lead { font-size: var(--step-1); line-height: 1.5; max-width: 52ch; }
+  .more { margin: 1.75rem 0 0; font-weight: 600; }
+
+  /* 1. Staying well */
+  .well__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .well__photos { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 0.75rem; position: sticky; top: 7rem; }
+  .well__photos :global(.zoom img) { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
+  .well__photos :global(.well__big) { grid-column: 1 / -1; }
+  .well__photos :global(.well__big img) { aspect-ratio: 4 / 3.4; }
+  .svc-list { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1.75rem; }
+  .svc-list li { border-top: 3px solid var(--leaf); padding-top: 1rem; scroll-margin-top: 7rem; }
+  .svc-list h3 { margin-bottom: 0.35rem; }
+  .svc-list p { margin: 0; color: var(--muted); max-width: 58ch; }
+
+  /* 2. Getting care (navy band) */
+  .care { background: var(--navy); color: #d5d9ef; }
+  .care h2, .care h3 { color: var(--white); }
+  .care__head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem 3rem; flex-wrap: wrap; }
+  .care__head h2 { margin: 0; max-width: 14ch; }
+  .care__stat { display: flex; align-items: center; gap: 1rem; margin: 0; max-width: 32rem; }
+  .care__stat strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 8vw, 4.75rem); line-height: 0.9; color: var(--leaf); }
+  .care__stat span { font-size: 1rem; line-height: 1.4; max-width: 20rem; }
+  .care__list { list-style: none; margin: clamp(2rem, 5vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .care__list li { border-top: 1px solid #3a3e94; padding-top: 1.25rem; scroll-margin-top: 7rem; }
+  .care__list li:first-child { border-top: 3px solid var(--leaf); padding-top: calc(1.25rem - 2px); }
+  .care__list p { margin: 0.35rem 0 0; }
+  .care__list .btn { margin-top: 1.25rem; }
+
+  .callcard { margin-top: clamp(2.5rem, 6vw, 4rem); background: var(--white); color: var(--ink); border-radius: var(--radius-l); padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: center; scroll-margin-top: 7rem; }
+  .callcard h3 { color: var(--navy); margin-bottom: 0.35rem; }
+  .callcard p { margin: 0; color: var(--muted); }
+  .callcard__text { max-width: 48ch; }
+  .callcard__lines { margin-top: 0.75rem !important; font-size: 1rem; }
+  .callcard__lines a { color: var(--navy); font-weight: 600; white-space: nowrap; }
+  .callcard__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .callcard__number { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); color: var(--navy); text-decoration: none; line-height: 1.1; white-space: nowrap; }
+  .callcard__number:hover { color: var(--leaf-deep); }
+  .callcard__hours { color: var(--leaf-deep); font-weight: 600; font-size: 1rem; }
+  .callcard__btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+  .callcard__email { font-weight: 600; font-size: 1rem; margin-top: 0.25rem; }
+  .care__emergency { margin: 1.5rem 0 0; padding-left: 1rem; border-left: 3px solid var(--leaf); max-width: 70ch; }
+  .care__emergency strong { color: var(--white); }
+
+  /* 3. Behind the scenes */
+  .behind__lead { margin-bottom: 0; }
+  .behind__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; margin-top: clamp(2rem, 5vw, 2.75rem); align-items: stretch; }
+  .panel { background: var(--white); border-radius: var(--radius-l); padding: clamp(1.5rem, 4vw, 2.25rem); scroll-margin-top: 7rem; }
+  .panel h3 { margin-bottom: 0.35rem; }
+  .panel > p { margin: 0; color: var(--muted); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; margin: 1.75rem 0 0; }
+  .checks > div { border-top: 3px solid var(--leaf); padding-top: 0.85rem; }
+  .checks dt { font-weight: 600; color: var(--navy); }
+  .checks dd { margin: 0.3rem 0 0; color: var(--muted); font-size: 1rem; }
+  .panel--claims { border: 3px solid var(--navy); display: flex; flex-direction: column; }
+  .claims__figure { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 7vw, 4.25rem); line-height: 1; color: var(--navy) !important; margin: 1.25rem 0 1.25rem !important; display: flex; flex-direction: column; gap: 0.4rem; }
+  .claims__link { margin-top: auto; padding-top: 1.5rem; font-weight: 600; }
+  .claims__figure span { font-family: var(--font-body); font-size: 1rem; font-weight: 600; color: var(--leaf-deep); }
+
+  @media (max-width: 64rem) {
+    .care__list { grid-template-columns: 1fr 1fr; }
+    .callcard { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 56rem) {
+    .well__grid, .behind__grid { grid-template-columns: 1fr; }
+    .well__photos { position: static; order: 2; }
+  }
+  @media (max-width: 40rem) {
+    .care__list, .checks { grid-template-columns: 1fr; }
+  }
+</style>

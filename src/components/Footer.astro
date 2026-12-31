@@ -1,0 +1,67 @@
+---
+import { nav, offices, site, whatsapp } from '../data/site';
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const year = new Date().getFullYear();
+const links = nav.flatMap((i) => i.children ?? [i]);
+---
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <section class="footer__brand" aria-labelledby="footer-about">
+      <h2 id="footer-about" class="footer__name">{site.name}</h2>
+      <p>Our support team is ready to help you get quality healthcare, wherever you are in Nigeria.</p>
+      <p class="footer__call">
+        <a href={tel(site.phones.primary)}>{site.phones.primary}</a>
+      </p>
+      {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+      <p class="footer__small">Call centre: {site.callCentreHours}, including emergencies. Also on <a href={whatsapp(site.phones.whatsapp)} rel="noopener">WhatsApp</a>.</p>
+      <p class="footer__small">Offices: {site.hours[0].days}, {site.hours[0].time}. Closed at weekends; phone, email and WhatsApp stay open 24/7.</p>
+    </section>
+
+    <section aria-labelledby="footer-head">
+      <h2 id="footer-head" class="footer__h">Head office and call centre</h2>
+      <address>
+        {site.headOffice.lines.map((l) => <>{l}<br /></>)}
+      </address>
+      <p class="footer__small">
+        {site.headOffice.phones.map((p, i) => <>{i > 0 && ', '}<a href={tel(p)}>{p}</a></>)}
+      </p>
+    </section>
+
+    <nav aria-labelledby="footer-links">
+      <h2 id="footer-links" class="footer__h">Pages</h2>
+      <ul class="footer__links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <section aria-labelledby="footer-offices">
+      <h2 id="footer-offices" class="footer__h">Offices and regions</h2>
+      <ul class="footer__links">
+        {offices.map((o) => <li>{o.name.replace(' Zonal Office', '')}</li>)}
+      </ul>
+      <p><a href="/contact/#offices">Addresses and phone numbers</a></p>
+    </section>
+  </div>
+  <div class="wrap footer__base">
+    <p>© {year} {site.name}. All rights reserved. · <a href="/privacy/">Privacy notice</a></p>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--navy); color: #d5d9ef; padding-top: clamp(3rem, 7vw, 5rem); font-size: 1rem; }
+  .footer a { color: var(--white); }
+  .footer a:hover { color: var(--leaf); }
+  .footer__grid { display: grid; gap: 2.5rem; grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+  .footer__name { color: var(--white); font-size: var(--step-1); }
+  .footer__h { color: var(--white); font-size: 1.05rem; font-family: var(--font-body); margin-bottom: 0.9rem; }
+  .footer__call a { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; text-decoration: none; }
+  .footer__small { font-size: var(--step--1); color: #b9bee0; }
+  .footer address { font-style: normal; margin-bottom: 0.75rem; }
+  .footer__links { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.45rem; }
+  .footer__links a { text-decoration: none; }
+  .footer__links a:hover { text-decoration: underline; }
+  .footer__base { margin-top: 3rem; padding-block: 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.15); font-size: var(--step--1); color: #b9bee0; }
+  .footer__base p { margin: 0; }
+  @media (max-width: 60rem) { .footer__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 36rem) { .footer__grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,44 @@
+---
+// A photo that opens full screen in the shared PhotoViewer (in Base.astro).
+// Use ONLY for real event/team photos shown smaller than their natural size and not already a link.
+// Never on: the home page, headshots/portraits, page-title banners, news cards, logos, illustrations,
+// or the job flyer image.
+// `group`: photos with the same group are browsed together with the arrows.
+import { Image, getImage } from 'astro:assets';
+import { photo } from '../lib/images';
+import { focus } from '../lib/focus';
+
+interface Props {
+  name: string; // photo file name in src/assets/photos, without extension
+  alt: string;
+  group: string;
+  widths: number[];
+  sizes: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+}
+const { name, alt, group, widths, sizes, class: cls, loading } = Astro.props;
+const src = photo(name);
+// Larger file for the viewer, so visitors can zoom in on wide group shots.
+const full = await getImage({ src, width: Math.min(2400, src.width), format: 'webp', quality: 82 });
+---
+<a class:list={['zoom', cls]} href={full.src} data-zoom={group} data-alt={alt}>
+  <Image src={src} {...focus(name)} alt={alt} widths={widths} sizes={sizes} loading={loading} />
+  <span class="zoom__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  <span class="visually-hidden"> (view larger)</span>
+</a>
+
+<style>
+  .zoom { position: relative; display: block; overflow: hidden; border-radius: var(--radius-l); cursor: zoom-in; }
+  .zoom :global(img) { display: block; }
+  .zoom:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+  .zoom__icon { position: absolute; right: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgb(255 255 255 / 0.92); color: var(--navy); box-shadow: 0 1px 4px rgb(23 25 99 / 0.25); transition: transform 0.2s ease, background 0.2s ease; }
+  .zoom:hover .zoom__icon, .zoom:focus-visible .zoom__icon { background: var(--leaf); }
+  @media (prefers-reduced-motion: no-preference) {
+    .zoom :global(img) { transition: transform 0.3s ease; }
+    .zoom:hover :global(img) { transform: scale(1.03); }
+    .zoom:hover .zoom__icon { transform: scale(1.08); }
+  }
+</style>

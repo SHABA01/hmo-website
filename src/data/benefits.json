@@ -1,0 +1,545 @@
+{
+ "plans": [
+  "Standard Lite",
+  "Standard Mini",
+  "Standard",
+  "Classic",
+  "Classic Plus",
+  "Executive"
+ ],
+ "premiums": {
+  "individual": [
+   20000,
+   30000,
+   50000,
+   80000,
+   120000,
+   200000
+  ],
+  "family": [
+   80000,
+   120000,
+   200000,
+   320000,
+   480000,
+   800000
+  ]
+ },
+ "minPrincipals": [
+  15,
+  15,
+  10,
+  10,
+  5,
+  5
+ ],
+ "bands": [
+  "C",
+  "C",
+  "C, B",
+  "C, B",
+  "C, B, A",
+  "C, B, A, A+"
+ ],
+ "groups": [
+  {
+   "title": "General consultation",
+   "note": "",
+   "rows": [
+    {
+     "label": "Seeing a general doctor",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Follow-up visits",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Accident and emergency care",
+   "note": "",
+   "rows": [
+    {
+     "label": "Emergency treatment",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "First aid and stabilisation",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Prescribed medicines",
+   "note": "",
+   "rows": [
+    {
+     "label": "Medicines on the plan’s drug list",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Basic laboratory tests",
+   "note": "",
+   "rows": [
+    {
+     "label": "Common blood and urine tests",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Specialist care",
+   "note": "",
+   "rows": [
+    {
+     "label": "Obstetrician",
+     "cells": [
+      "Up to ₦5,000",
+      "Up to ₦5,000",
+      "Up to ₦10,000",
+      "Up to ₦15,000",
+      "Up to ₦20,000",
+      "Up to ₦30,000"
+     ]
+    },
+    {
+     "label": "Mental illness care with certified psychiatrists (Outpatient Care Only)",
+     "cells": [
+      false,
+      false,
+      "2 sessions a year",
+      "4 sessions a year",
+      "6 sessions a year",
+      "10 sessions a year"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Long-term conditions",
+   "note": "",
+   "rows": [
+    {
+     "label": "Routine Drugs delivery and pick up at partner pharmacies",
+     "cells": [
+      false,
+      "Up to ₦20,000",
+      "Up to ₦40,000",
+      "Up to ₦60,000",
+      "Up to ₦100,000",
+      "Up to ₦200,000"
+     ]
+    },
+    {
+     "label": "Dialysis and all related care",
+     "cells": [
+      false,
+      false,
+      "1 session",
+      "2 sessions",
+      "4 sessions",
+      "8 sessions"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scans",
+   "note": "",
+   "rows": [
+    {
+     "label": "CT Scan",
+     "cells": [
+      false,
+      false,
+      false,
+      "1 scan a year",
+      "2 scans a year",
+      true
+     ]
+    },
+    {
+     "label": "MRI",
+     "cells": [
+      false,
+      false,
+      false,
+      "1 scan a year",
+      "2 scans a year",
+      true
+     ]
+    },
+    {
+     "label": "Echocardiography",
+     "cells": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Upper GI Endoscopy",
+     "cells": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hospital stays",
+   "note": "",
+   "rows": [
+    {
+     "label": "Admissions and accommodation",
+     "cells": [
+      "5 days a year",
+      "10 days a year",
+      "15 days a year",
+      "20 days a year",
+      "30 days a year",
+      "45 days a year"
+     ]
+    },
+    {
+     "label": "Hospital Ward Care",
+     "cells": [
+      "General ward",
+      "General ward",
+      "Semi-private ward",
+      "Semi-private ward",
+      "Private ward",
+      "Private ward"
+     ]
+    },
+    {
+     "label": "ICU and ICU-related Care",
+     "cells": [
+      false,
+      false,
+      "1 day",
+      "2 days",
+      "4 days",
+      "8 days"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Surgeries",
+   "note": "",
+   "rows": [
+    {
+     "label": "Minor surgeries",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Intermediate surgeries",
+     "cells": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Major surgeries",
+     "cells": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ],
+   "limits": [
+    "Up to ₦50,000",
+    "Up to ₦100,000",
+    "Up to ₦200,000",
+    "Up to ₦400,000",
+    "Up to ₦600,000",
+    "Up to ₦1,000,000"
+   ]
+  },
+  {
+   "title": "Obstetrics care",
+   "note": "Family plans only.",
+   "rows": [
+    {
+     "label": "Antenatal care",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Delivery",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ],
+   "limits": [
+    "Up to ₦50,000",
+    "Up to ₦75,000",
+    "Up to ₦100,000",
+    "Up to ₦200,000",
+    "Up to ₦300,000",
+    "Up to ₦500,000"
+   ]
+  },
+  {
+   "title": "Newborn care",
+   "note": "",
+   "rows": [
+    {
+     "label": "Neonatal / Special Baby Care Unit",
+     "cells": [
+      false,
+      false,
+      "3 days",
+      "5 days",
+      "10 days",
+      "15 days"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cancer care",
+   "note": "",
+   "rows": [
+    {
+     "label": "Screening",
+     "cells": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Treatment",
+     "cells": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ],
+   "limits": [
+    null,
+    null,
+    "Up to ₦100,000",
+    "Up to ₦200,000",
+    "Up to ₦300,000",
+    "Up to ₦500,000"
+   ]
+  },
+  {
+   "title": "Dental care",
+   "note": "",
+   "rows": [
+    {
+     "label": "Dental check",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Fillings",
+     "cells": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ],
+   "limits": [
+    "Up to ₦5,000",
+    "Up to ₦10,000",
+    "Up to ₦15,000",
+    "Up to ₦20,000",
+    "Up to ₦30,000",
+    "Up to ₦50,000"
+   ]
+  },
+  {
+   "title": "Eye/optical care",
+   "note": "",
+   "rows": [
+    {
+     "label": "Eye test",
+     "cells": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    {
+     "label": "Lenses and Frames (Including Contact lenses) (Once every 18 months)",
+     "cells": [
+      true,
+      true,
+      "Up to ₦10,000",
+      "Up to ₦15,000",
+      "Up to ₦25,000",
+      "Up to ₦40,000"
+     ]
+    }
+   ],
+   "limits": [
+    "Up to ₦5,000",
+    "Up to ₦8,000",
+    "Up to ₦15,000",
+    "Up to ₦25,000",
+    "Up to ₦40,000",
+    "Up to ₦60,000"
+   ]
+  },
+  {
+   "title": "Physiotherapy",
+   "note": "",
+   "rows": [
+    {
+     "label": "Number of Sessions Covered",
+     "cells": [
+      "2 sessions",
+      "4 sessions",
+      "6 sessions",
+      "8 sessions",
+      "12 sessions",
+      "20 sessions"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wellness",
+   "note": "",
+   "rows": [
+    {
+     "label": "Access to gyms for regular exercise(Principal and Spouse only)",
+     "cells": [
+      false,
+      false,
+      false,
+      "1 visit a month",
+      "2 visits a month",
+      "4 visits a month"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ambulance",
+   "note": "",
+   "rows": [
+    {
+     "label": "Movement of patients to and fro Hospital",
+     "cells": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  }
+ ],
+ "exclusions": [
+  "Cosmetic procedures",
+  "Organ transplants",
+  "Any service not included in the chosen plan"
+ ]
+}

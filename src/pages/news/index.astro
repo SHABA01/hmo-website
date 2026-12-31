@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CallBand from '../../components/CallBand.astro';
+import { getPosts, type Post } from '../../lib/news';
+import { photo } from '../../lib/images';
+import { focus } from '../../lib/focus';
+import { site } from '../../data/site';
+
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const sorted = await getPosts();
+const ours = sorted.filter((p) => p.category === 'Company news');
+const global = sorted.filter((p) => p.category === 'Global health');
+
+// Recent = within six months of our newest post; older posts move to the compact "Earlier" strip.
+const newest = new Date(ours[0]?.date ?? Date.now()).getTime();
+const sixMonths = 183 * 24 * 60 * 60 * 1000;
+const recent = ours.filter((p) => newest - new Date(p.date).getTime() < sixMonths);
+const earlier = ours.filter((p) => !recent.includes(p));
+const [lead, ...rest] = recent;
+const photoCount = (p: Post) => p.gallery?.length ?? 0;
+---
+<Base title="News" description="News from Sunbird Health, and global health news summarised from the World Health Organization.">
+  <PageHeader title="News" intro="What’s happening at Sunbird Health, and global health news that matters to you.">
+    <nav class="jump" aria-label="On this page">
+      <a href="#ours-title">From Sunbird Health</a>
+      <a href="#global-title">Global health</a>
+    </nav>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="ours-title">
+    <div class="wrap">
+      <h2 id="ours-title">From Sunbird Health</h2>
+
+      {lead && (
+        <article class="lead-story">
+          {lead.image && (
+            <div class="lead-story__img">
+              <Image src={photo(lead.image)} {...focus(lead.image)} alt="" widths={[480, 720, 960, 1280]} sizes="(max-width: 56rem) 92vw, 58vw" loading="eager" />
+              {photoCount(lead) > 1 && <span class="count">{photoCount(lead)} photos</span>}
+            </div>
+          )}
+          <div class="lead-story__text">
+            <p class="meta"><span class="tag">Latest</span><time datetime={lead.date}>{fmtDate(lead.date)}</time></p>
+            <h3><a class="stretch" href={`/news/${lead.slug}/`}>{lead.title}</a></h3>
+            <p class="lead-story__excerpt">{lead.excerpt}</p>
+            <span class="read" aria-hidden="true">Read the story</span>
+          </div>
+        </article>
+      )}
+
+      {rest.length > 0 && (
+        <ul class="cards">
+          {rest.map((p) => (
+            <li class="card">
+              {p.image && (
+                <div class="card__img">
+                  <Image src={photo(p.image)} {...focus(p.image)} alt="" widths={[400, 640]} sizes="(max-width: 40rem) 92vw, (max-width: 56rem) 45vw, 24rem" />
+                  {photoCount(p) > 1 && <span class="count">{photoCount(p)} photos</span>}
+                </div>
+              )}
+              <p class="meta"><time datetime={p.date}>{fmtDate(p.date)}</time></p>
+              <h3><a class="stretch" href={`/news/${p.slug}/`}>{p.title}</a></h3>
+              <p class="card__excerpt">{p.excerpt}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {earlier.length > 0 && (
+        <div class="earlier">
+          <h3 class="earlier__title">Earlier</h3>
+          <ul>
+            {earlier.map((p) => (
+              <li class="mini">
+                {p.image && <Image src={photo(p.image)} {...focus(p.image)} alt="" widths={[160, 240]} sizes="5rem" />}
+                <div>
+                  <p class="meta"><time datetime={p.date}>{fmtDate(p.date)}</time></p>
+                  <a class="stretch mini__title" href={`/news/${p.slug}/`}>{p.title}</a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--mist" aria-labelledby="global-title">
+    <div class="wrap">
+      <div class="global-head">
+        <h2 id="global-title">Global health</h2>
+        <p>Recent news from the World Health Organization, summarised in plain language by our team, with a link to each original release.</p>
+      </div>
+      <ul class="global">
+        {global.map((p) => (
+          <li class="who">
+            <p class="meta"><span class="who__badge">WHO</span><time datetime={p.date}>{fmtDate(p.date)}</time></p>
+            <h3><a class="stretch" href={`/news/${p.slug}/`}>{p.title}</a></h3>
+            <p class="who__excerpt">{p.excerpt}</p>
+            <span class="read" aria-hidden="true">Read our summary</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CallBand title="Questions about your health cover?" text={`Our call centre is open ${site.callCentreHours}.`} />
+</Base>
+
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .jump a { padding: 0.45rem 1rem; border-radius: 999px; border: 2px solid var(--line); background: var(--white); color: var(--navy); font-weight: 600; font-size: 1rem; text-decoration: none; }
+  .jump a:hover { border-color: var(--navy); }
+  #ours-title, #global-title { scroll-margin-top: 7rem; }
+
+  /* Whole card is the link: the title link stretches over its card. */
+  .lead-story, .card, .mini, .who { position: relative; }
+  .stretch { color: var(--navy); text-decoration: none; }
+  .stretch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .stretch:focus-visible { outline: none; }
+  .stretch:focus-visible::after { outline: 3px solid var(--navy); outline-offset: 4px; }
+  .lead-story:hover h3 a, .card:hover h3 a, .mini:hover .mini__title, .who:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; }
+
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 0.5rem; font-size: var(--step--1); font-weight: 600; color: var(--leaf-deep); }
+  .tag { padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--leaf); color: var(--navy); }
+  .count { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.25rem 0.7rem; border-radius: 999px; background: rgb(23 25 99 / 0.85); color: var(--white); font-size: 0.85rem; font-weight: 600; }
+  .read { display: inline-block; margin-top: 1rem; font-weight: 600; color: var(--navy-700); text-decoration: underline; text-underline-offset: 0.18em; }
+
+  /* Lead story */
+  .lead-story { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; margin-top: 2rem; padding: clamp(0.75rem, 1.5vw, 1rem); padding-right: clamp(1.5rem, 4vw, 3rem); background: var(--mist); border-radius: calc(var(--radius-l) + 0.5rem); }
+  .lead-story__img { position: relative; }
+  .lead-story__img img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-l); display: block; }
+  .lead-story h3 { font-size: var(--step-3); line-height: 1.15; margin-bottom: 0.75rem; }
+  .lead-story__excerpt { margin: 0; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+
+  /* Cards */
+  .cards { list-style: none; margin: clamp(2rem, 4vw, 2.75rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
+  .card__img { position: relative; margin-bottom: 1rem; }
+  .card__img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-l); display: block; transition: transform 0.25s ease; }
+  .card h3 { font-size: var(--step-1); line-height: 1.25; margin-bottom: 0.4rem; }
+  .card__excerpt { margin: 0; color: var(--muted); font-size: 1rem; }
+
+  /* Earlier */
+  .earlier { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .earlier__title { font-size: var(--step-0); font-weight: 600; color: var(--muted); margin-bottom: 1rem; }
+  .earlier ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem 1.5rem; }
+  .mini { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+  .mini img { width: 5rem; height: 5rem; object-fit: cover; border-radius: var(--radius-s); }
+  .mini .meta { margin-bottom: 0.2rem; }
+  .mini__title { font-weight: 700; }
+
+  /* Global health */
+  .global-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem 3rem; align-items: end; }
+  .global-head h2 { margin: 0; }
+  .global-head p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .global { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .who { background: var(--white); border-radius: var(--radius-l); padding: clamp(1.25rem, 3vw, 1.75rem); border: 2px solid transparent; display: flex; flex-direction: column; }
+  .who:hover { border-color: var(--navy); }
+  .who__badge { padding: 0.15rem 0.55rem; border-radius: var(--radius-s); background: var(--navy); color: var(--white); letter-spacing: 0.02em; }
+  .who h3 { font-size: var(--step-1); line-height: 1.25; margin-bottom: 0.5rem; }
+  .who__excerpt { margin: 0; color: var(--muted); font-size: 1rem; }
+  .who .read { margin-top: auto; padding-top: 1rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover .card__img img { transform: scale(1.015); }
+  }
+  @media (max-width: 64rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 56rem) {
+    .lead-story { grid-template-columns: 1fr; padding: 0.75rem 0.75rem 1.5rem; }
+    .lead-story__text { padding-inline: 0.75rem; }
+    .global-head, .global { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) { .cards { grid-template-columns: 1fr; } }
+</style>

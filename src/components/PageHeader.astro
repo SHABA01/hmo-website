@@ -1,0 +1,56 @@
+---
+// Inner-page title band. Optional `hero`: a full-width photo under the band (2.4:1 on desktop),
+// named after an original photo in src/assets/photos; PhotoFocus frames it around the people.
+import { Image } from 'astro:assets';
+import { photo } from '../lib/images';
+import { focus } from '../lib/focus';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+
+interface Props {
+  title: string;
+  intro?: string;
+  crumbs?: { label: string; href: string }[];
+  hero?: string;
+  heroAlt?: string;
+  heroPlaceholder?: string; // shows a "coming soon" panel in the banner's place, with this label
+}
+const { title, intro, crumbs = [], hero, heroAlt = '', heroPlaceholder } = Astro.props;
+---
+<section class:list={['page-header', { 'page-header--hero': hero || heroPlaceholder }]}>
+  <div class="wrap">
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a href="/">Home</a></li>
+          {crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+        </ol>
+      </nav>
+    )}
+    <h1>{title}</h1>
+    {intro && <p class="lead">{intro}</p>}
+    <slot />
+  </div>
+</section>
+{heroPlaceholder && !hero && (
+  <figure class="page-hero page-hero--ph"><PhotoPlaceholder label={heroPlaceholder} ratio="12 / 5" /></figure>
+)}
+{hero && (
+  <figure class="page-hero">
+    <Image src={photo(hero)} {...focus(hero)} alt={heroAlt} widths={[640, 960, 1440, 1920, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  </figure>
+)}
+
+<style>
+  .page-header { background: var(--mist); padding-block: clamp(2.5rem, 6vw, 4.5rem); border-bottom: 6px solid var(--leaf); }
+  .page-header--hero { border-bottom: 0; }
+  .page-header h1 { font-size: var(--step-4); max-width: 18ch; }
+  .page-header .lead { max-width: 52ch; margin: 0; }
+  .crumbs { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 1.25rem; padding: 0; font-size: var(--step--1); }
+  .crumbs li + li::before { content: '/'; margin-right: 0.25rem; color: var(--muted); }
+  .page-hero { margin: 0; border-bottom: 6px solid var(--leaf); background: var(--navy); }
+  /* Framing (so nobody's head is cut off) is handled per photo by PhotoFocus. */
+  .page-hero img { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover; max-height: 70vh; }
+  .page-hero--ph { background: #e1e6f2; }
+  .page-hero--ph :global(.ph) { max-height: 22rem; border: 0; border-radius: 0; background: #e1e6f2; }
+  @media (max-width: 40rem) { .page-hero img { aspect-ratio: 3 / 2; } .page-hero--ph :global(.ph) { aspect-ratio: 3 / 2 !important; } }
+</style>
